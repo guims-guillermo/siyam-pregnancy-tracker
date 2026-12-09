@@ -85,6 +85,20 @@ p{margin:0}
 .hero::before,.wvin::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 25% at 30% 75%,#ffffff22,transparent),radial-gradient(30% 22% at 80% 20%,#ffd9c41f,transparent)}
 .hero::after{content:"";position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(#3a120a73,transparent);pointer-events:none}
 .hero svg.baby{position:absolute;inset:0;width:100%;height:100%}
+.hero.photo{aspect-ratio:auto;max-height:none;background:#2f0d0e;padding:18px 0 16px}
+.hero.photo::before,.hero.photo::after,.wvin.photo::before{display:none}
+.hero.photo{display:flex;flex-direction:column}
+.hero.photo .greet{position:static;padding:0 22px 12px;order:-1}
+.hero.photo .hb{position:static;padding:10px 16px 0}
+.art{display:block;width:100%;height:auto;animation:float 7s ease-in-out infinite}
+.credit{display:block;font-size:11px;color:#ffffffa6;padding:4px 16px 0;text-align:right}
+.credit a{color:inherit}
+.wvin.photo{background:#2f0d0e}
+.pw{position:absolute;inset:0;display:grid;place-content:center;padding-bottom:40px}
+.tip{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center}
+.cal1{width:56px;border-radius:12px;overflow:hidden;text-align:center;background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}
+.cal1 small{display:block;background:var(--rose);color:#fff;font-size:11px;font-weight:800;padding:2px 0}
+.cal1 b{display:block;font-size:22px;font-weight:800;padding:2px 0 4px}
 .greet{position:absolute;left:22px;top:20px;z-index:2;color:#fff}
 .greet p{font-size:17px;opacity:.85;font-weight:600}
 .greet h2{font-size:30px}
@@ -220,6 +234,7 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
   <div id="hBorn"></div>
   <div class="card"><h3 id="hTri"></h3><div class="bar" id="hBar"><i><b></b></i><i><b></b></i><i><b></b></i></div><div class="tril"><span>1</span><span>2</span><span>3</span></div><div class="stats" id="hStats"></div></div>
   <div class="card size" id="hSize"></div>
+  <div class="card tip" id="hTip"></div>
   <div class="card" id="hNotes"></div>
   <div class="card warn"><h3 data-t="dsT"></h3><p style="margin-top:6px" data-t="dsS"></p><ul id="dsL"></ul></div>
   <p class="fine" data-t="disc"></p>
@@ -252,7 +267,7 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
 <script>
 {
 const T={en:{
-today:"Today",wn:w=>`Week ${w}`,weeksT:"Weeks",me:"Profile",obT:"Set your due date",obS:"Select how you want to estimate your due date. You can change it any time.",nameQ:"What should we call you? (optional)",based:"Based on",mLmp:"Last period",mEdd:"Due date",date:"Date",
+tipT:"Today's tip",near:w=>`Closest available image: week ${w}`,today:"Today",wn:w=>`Week ${w}`,weeksT:"Weeks",me:"Profile",obT:"Set your due date",obS:"Select how you want to estimate your due date. You can change it any time.",nameQ:"What should we call you? (optional)",based:"Based on",mLmp:"Last period",mEdd:"Due date",date:"Date",
 obF:"Your due date is 280 days (40 weeks) after the first day of your last period. A date from an early ultrasound is more accurate if you have one.",cont:"Continue",
 cong:"Congratulations!",wya:"Where you are",
 r1:d=>`Your estimated due date is <b>${d}</b>.`,r2:(w,d)=>`This means you're <b>${w} ${w===1?"week":"weeks"}</b> and <b>${d} ${d===1?"day":"days"}</b> pregnant.`,r3:(w,d)=>`This means you have <b>${w} ${w===1?"week":"weeks"}</b> and <b>${d} ${d===1?"day":"days"}</b> to go.`,
@@ -271,7 +286,7 @@ settings:"Profile and settings",name:"Your name",photo:"Change photo",rmPhoto:"R
 inst:"Install on iPhone",instS:["Open the app's link in Safari.","Tap the Share button.","Choose Add to Home Screen, then Add."],saved:"Saved only on this device; no account needed.",
 len:"Length",wt:"Weight"},
 tl:{
-today:"Ngayon",wn:w=>`Linggo ${w}`,weeksT:"Mga linggo",me:"Profile",obT:"Itakda ang due date mo",obS:"Piliin kung paano tatantiyahin ang due date. Puwede mo itong palitan kahit kailan.",nameQ:"Ano ang itatawag namin sa'yo? (optional)",based:"Batay sa",mLmp:"Huling regla",mEdd:"Due date",date:"Petsa",
+tipT:"Tip ngayong araw",near:w=>`Pinakamalapit na image: linggo ${w}`,today:"Ngayon",wn:w=>`Linggo ${w}`,weeksT:"Mga linggo",me:"Profile",obT:"Itakda ang due date mo",obS:"Piliin kung paano tatantiyahin ang due date. Puwede mo itong palitan kahit kailan.",nameQ:"Ano ang itatawag namin sa'yo? (optional)",based:"Batay sa",mLmp:"Huling regla",mEdd:"Due date",date:"Petsa",
 obF:"Ang due date ay 280 araw (40 linggo) mula sa unang araw ng huling regla. Mas tumpak ang petsa mula sa maagang ultrasound kung mayroon ka.",cont:"Magpatuloy",
 cong:"Congratulations!",wya:"Nasaan ka na",
 r1:d=>`Ang tantiyang due date mo ay <b>${d}</b>.`,r2:(w,d)=>`Ibig sabihin, <b>${w} linggo</b> at <b>${d} araw</b> ka nang buntis.`,r3:(w,d)=>`May <b>${w} linggo</b> at <b>${d} araw</b> ka pa.`,
@@ -425,6 +440,29 @@ function babySVG(w,tall){
   return `<svg class="baby" viewBox="0 0 400 ${VH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${defs}${fig}</svg>`;
 }
 
+const IMGW=[3,6,7,8,10,12];
+const imgWeek=w=>{if(w<3)return 0;let k=3;for(const x of IMGW)if(w>=x)k=x;return k};
+function babyArt(w,tall){
+  const k=imgWeek(w);if(!k)return babySVG(w,tall);
+  const img=`<img class="art" src="img/week-${String(k).padStart(2,"0")}.jpg" width="600" height="425" alt="3D illustration of a baby at week ${k}">`;
+  const cr=`<span class="credit">${k!==w?t("near")(k)+" · ":""}Image: <a href="https://www.medicalgraphics.de" target="_blank" rel="noopener">www.MedicalGraphics.de</a>, <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener">CC BY-ND 4.0</a></span>`;
+  return tall?`<div class="pw">${img}${cr}</div>`:img+cr;
+}
+const TIPS=[
+["Drink plenty of water through the day; aim for pale yellow urine.","Uminom ng maraming tubig buong araw; dapat maputla ang kulay ng ihi."],
+["Take your prenatal vitamins (folic acid, iron) as your doctor advised.","Inumin ang prenatal vitamins (folic acid, iron) ayon sa payo ng doktor."],
+["Write down questions before each check-up so you don't forget.","Isulat ang mga tanong bago ang bawat check-up para hindi makalimutan."],
+["Short walks most days help with energy, sleep and digestion.","Ang maikling lakad halos araw-araw ay nakakatulong sa lakas, tulog at digestion."],
+["Wash fruits and vegetables well and cook meat, fish and eggs thoroughly.","Hugasang mabuti ang prutas at gulay at lutuing mabuti ang karne, isda at itlog."],
+["Avoid alcohol and smoking, including second-hand smoke.","Iwasan ang alak at sigarilyo, pati ang usok ng ibang naninigarilyo."],
+["Rest when you're tired; your body is working hard.","Magpahinga kapag pagod; nagtatrabaho nang husto ang katawan mo."],
+["Small, frequent meals can ease nausea and heartburn.","Makakatulong ang maliliit pero madalas na kain sa pagduduwal at heartburn."],
+["Keep your health records and ultrasound results in one place.","Itabi sa iisang lugar ang health records at ultrasound results mo."],
+["Ask your health center about the tetanus-diphtheria vaccine in pregnancy.","Itanong sa health center ang tetanus-diphtheria vaccine para sa buntis."],
+["Sleeping on your side, especially later in pregnancy, is recommended.","Inirerekomenda ang pagtulog nang patagilid, lalo na sa huling bahagi ng pagbubuntis."],
+["Limit coffee to about one or two cups a day (under 200 mg caffeine).","Limitahan ang kape sa mga isa o dalawang tasa bawat araw (kulang sa 200 mg caffeine)."],
+["Talk to someone you trust if you feel very sad or anxious; it's common and help is available.","Kausapin ang taong pinagkakatiwalaan mo kung sobrang lungkot o kaba ang nararamdaman; karaniwan ito at may tulong na makukuha."],
+["Plan how you'll get to the hospital or lying-in when labour starts.","Planuhin kung paano ka pupunta sa ospital o lying-in pagdating ng labor."]];
 const ICON={cal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
 bump:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="5" r="2.5"/><path d="M9 21v-6c-2-1-2-5 0-6h3c4 0 6 3 6 6s-3 4-6 4"/></svg>`,
 clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
@@ -472,7 +510,9 @@ function showResult(){
 // ---------- home ----------
 function renderHome(){
   const r=calc(s2d(S.lmp)),w=wkOf(r.w),f=W[w],tl=S.lang==="tl";
-  $("hPic").innerHTML=babySVG(w);
+  $("hPic").innerHTML=babyArt(w);$("hero").classList.toggle("photo",imgWeek(w)>0);
+  {const n=new Date(),i=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)%TIPS.length;let mo="";try{mo=n.toLocaleDateString(loc(),{month:"short"})}catch(e){}
+  $("hTip").innerHTML=`<div class="cal1"><small>${esc(mo)}</small><b>${n.getDate()}</b></div><div><h3>${t("tipT")}</h3><p class="mut" style="margin-top:3px">${TIPS[i][tl?1:0]}</p></div>`}
   $("hGreet").textContent=t("greet")(new Date().getHours());
   $("hName").textContent=S.name||t("mama");
   $("hDay").textContent=t("dayN")(Math.max(0,r.days));
@@ -505,7 +545,7 @@ let vw=1;
 function openWv(w){vw=w;$("wv").hidden=false;renderWv();$("wvX").focus()}
 function renderWv(){
   const f=W[vw],tl=S.lang==="tl",fr=tl?f[1]:f[0];
-  $("wvPic").innerHTML=babySVG(vw,true);
+  $("wvPic").innerHTML=babyArt(vw,true);$("wvin").classList.toggle("photo",imgWeek(vw)>0);
   $("wvL").textContent=t("wl")(vw);
   $("wvT").textContent=t("tri")(triOf(vw));
   $("wvS").textContent=fr?(tl?"Kasinlaki ng ":"About the size of ")+fr:t("tiny");
