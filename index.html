@@ -772,7 +772,7 @@ function settings(){
 <div class="two"><button data-l="en" aria-pressed="${S.lang==="en"}">English</button><button data-l="tl" aria-pressed="${S.lang==="tl"}">Tagalog</button></div>
 <button class="btn" id="sChg">${t("edit")}</button>
 <div class="how"><h3>${t("inst")}</h3><ol>${t("instS").map(x=>`<li>${x}</li>`).join("")}</ol></div>
-<div class="how" id="acct">${user?`<h3>${L("Account","Account")}</h3><p class="mut">${L("Signed in as","Naka-login bilang")} <b>${esc(user.email||"")}</b></p><p class="mut small">${L("Your data is backed up and syncs to any phone where you sign in.","Naka-backup ang data mo at sync sa kahit anong phone na pag-login-an mo.")}</p><button class="btn ghost" id="sOut" style="margin-top:10px">${L("Sign out","Mag-sign out")}</button>`:cloud()?`<h3>${L("Back up your data","I-backup ang data mo")}</h3><p class="mut small">${L("Sign in with Google or email to keep your data safe and use it on any phone.","Mag-login gamit ang Google o email para ligtas ang data mo at magamit sa kahit anong phone.")}</p><button class="btn" id="sIn" style="margin-top:10px">${L("Sign in","Mag-login")}</button>`:`<p class="mut small">${t("saved")}</p>`}</div>
+<div class="how" id="acct">${user?`<h3>${L("Account","Account")}</h3><p class="mut">${L("Signed in as","Naka-login bilang")} <b>${esc(user.email||"")}</b></p><p class="mut small">${L("Your data is backed up and syncs to any phone where you sign in.","Naka-backup ang data mo at sync sa kahit anong phone na pag-login-an mo.")}</p><button class="btn ghost" id="sOut" style="margin-top:10px">${L("Sign out","Mag-sign out")}</button>`:true?`<h3>${L("Back up your data","I-backup ang data mo")}</h3><p class="mut small">${L("Sign in with Google or email to keep your data safe and use it on any phone.","Mag-login gamit ang Google o email para ligtas ang data mo at magamit sa kahit anong phone.")}</p><button class="btn" id="sIn" style="margin-top:10px">${L("Sign in","Mag-login")}</button>`:`<p class="mut small">${t("saved")}</p>`}</div>
 <button class="btn ghost" id="sRst">${t("rst")}</button></div>`);
   const B=$("prof");
   $("sName").oninput=e=>{S.name=e.target.value.trim().slice(0,30);save();renderHome()};
@@ -814,17 +814,32 @@ $("wlist").onclick=e=>{const b=e.target.closest("button");if(b)openWv(+b.dataset
 
 // ---------- login ----------
 const GICON=`<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+let lgMode="in";
 function renderLogin(msg){
-  $("lg").innerHTML=`<div class="lgtop"><div class="orb2"><img src="img/week-33.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div><h1>Siyam</h1><p class="mut" style="font-size:17px">${L("Your pregnancy, week by week. Sign in to keep your data safe on any phone.","Ang pagbubuntis mo, linggo-linggo. Mag-login para ligtas ang data mo sa kahit anong phone.")}</p></div>
-<button class="btn gbtn" id="gIn">${GICON}<span>${L("Continue with Google","Magpatuloy gamit ang Google")}</span></button>
+  const pend=!cloud();
+  $("lg").innerHTML=`<div class="lgtop"><div class="orb2"><img src="img/week-33.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div><h1>Siyam</h1><p class="mut" style="font-size:17px">${L("Your pregnancy, week by week.","Ang pagbubuntis mo, linggo-linggo.")}</p></div>
+${pend?`<p class="alert" style="margin-bottom:14px">${L("Login is being set up. For now, tap “Continue without an account”; you can sign in later and keep your data.","Sine-setup pa ang login. Sa ngayon, pindutin ang “Magpatuloy nang walang account”; puwede kang mag-login mamaya nang hindi nawawala ang data mo.")}</p>`:""}
+<div class="two" style="margin-bottom:6px"><button id="mIn" aria-pressed="${lgMode==="in"}">${L("Sign in","Mag-login")}</button><button id="mUp" aria-pressed="${lgMode==="up"}">${L("Create account","Gumawa ng account")}</button></div>
+<form id="pF">
+<label class="field"><span>Email</span><input type="email" id="eM" autocomplete="email" required placeholder="name@gmail.com"></label>
+<label class="field"><span>Password</span><input type="password" id="pW" autocomplete="${lgMode==="in"?"current-password":"new-password"}" minlength="8" required placeholder="${L("At least 8 characters","Hindi bababa sa 8 characters")}"></label>
+<button class="btn" style="margin-top:14px">${lgMode==="in"?L("Sign in","Mag-login"):L("Create account","Gumawa ng account")}</button></form>
+${lgMode==="in"?`<button class="linkb" id="fgt">${L("Forgot password? Email me a login link","Nakalimutan ang password? I-email ang login link")}</button>`:""}
 <div class="or"><span>${L("or","o")}</span></div>
-<form id="eF"><label class="field" style="margin-top:0"><span>Email</span><input type="email" id="eM" autocomplete="email" required placeholder="name@gmail.com"></label>
-<button class="btn" style="margin-top:12px">${L("Email me a login link","I-email ang login link")}</button></form>
+<button class="btn gbtn" id="gIn">${GICON}<span>${L("Continue with Google","Magpatuloy gamit ang Google")}</span></button>
 <p id="lgMsg" class="${msg&&msg.err?"alert":"mut"}" style="margin-top:14px" aria-live="polite">${msg?esc(msg.t):""}</p>
 <button class="linkb" id="gst">${L("Continue without an account (saved on this phone only)","Magpatuloy nang walang account (sa phone na ito lang naka-save)")}</button>
-<p class="mut small" style="margin-top:18px">${L("We only use your email to sign you in. Your pregnancy data is private to your account.","Ginagamit lang ang email mo para sa login. Pribado sa account mo ang data mo.")}</p>`;
-  $("gIn").onclick=async()=>{try{if(!sb)throw new Error(L("Login is not set up yet.","Hindi pa naka-setup ang login."));const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)throw error}catch(e){renderLogin({t:e.message,err:1})}};
-  $("eF").onsubmit=async e=>{e.preventDefault();const em=$("eM").value.trim();try{if(!sb)throw new Error(L("Login is not set up yet.","Hindi pa naka-setup ang login."));const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;renderLogin({t:L("Check your email ("+em+") and tap the link to sign in.","Tingnan ang email mo ("+em+") at pindutin ang link para makapag-login.")})}catch(err){renderLogin({t:err.message,err:1})}};
+<p class="mut small" style="margin-top:18px">${L("Your email is only used to sign you in. Your data is private to your account.","Ginagamit lang ang email mo para sa login. Pribado sa account mo ang data mo.")}</p>`;
+  const need=()=>{if(!sb)throw new Error(L("Login is not set up yet. Use “Continue without an account” for now.","Hindi pa naka-setup ang login. Gamitin muna ang “Magpatuloy nang walang account”."))};
+  const em=()=>$("eM").value.trim();
+  $("mIn").onclick=()=>{lgMode="in";renderLogin()};$("mUp").onclick=()=>{lgMode="up";renderLogin()};
+  $("pF").onsubmit=async e=>{e.preventDefault();const m=em(),pw=$("pW").value;try{need();
+    if(lgMode==="up"){const {data,error}=await sb.auth.signUp({email:m,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+      if(!data.session)return renderLogin({t:L("Account created. Check "+m+" and tap the link to confirm, then sign in.","Nagawa na ang account. Tingnan ang "+m+" at pindutin ang link para i-confirm, tapos mag-login.")})}
+    else{const {error}=await sb.auth.signInWithPassword({email:m,password:pw});if(error)throw error}
+  }catch(err){renderLogin({t:err.message,err:1})}};
+  if($("fgt"))$("fgt").onclick=async()=>{const m=em();if(!m){$("eM").focus();return}try{need();const {error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;renderLogin({t:L("Check "+m+" and tap the link to sign in.","Tingnan ang "+m+" at pindutin ang link para makapag-login.")})}catch(err){renderLogin({t:err.message,err:1})}};
+  $("gIn").onclick=async()=>{try{need();const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)throw error}catch(e){renderLogin({t:e.message,err:1})}};
   $("gst").onclick=()=>{S.guest=true;save();route()};
 }
 function route(){if(S.lmp){renderHome();show("home")}else startOb()}
@@ -846,6 +861,7 @@ async function boot(){
       if(!user&&!S.guest){renderLogin();show("login");return}
     }catch(e){if(!S.lmp&&!S.guest){renderLogin({t:L("You're offline. You can continue without an account.","Offline ka. Puwede kang magpatuloy nang walang account."),err:1});show("login");return}}
   }
+  if(!cloud()&&!S.lmp&&!S.guest){renderLogin();show("login");return}
   route();
 }
 document.documentElement.lang=S.lang==="tl"?"tl":"en";
