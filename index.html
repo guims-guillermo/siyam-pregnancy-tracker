@@ -166,10 +166,34 @@ p{margin:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two button{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-weight:700}
 .two button[aria-pressed=true]{border-color:var(--rose);color:var(--rose);background:var(--chip)}
+.dl{margin:6px 0 0;padding-left:20px;color:var(--mut)}
+.dl li{margin:3px 0}
+#hWeek h3{margin-top:16px}
+.seg2{display:flex;gap:6px;overflow-x:auto;padding:0 14px 4px;scrollbar-width:none}
+.seg2 button{flex:none;min-height:42px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;padding:0 16px}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar1{height:8px;border-radius:4px;background:var(--line);margin:8px 0 6px;overflow:hidden}
+.bar1 i{display:block;height:100%;background:var(--rose)}
+.cl label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1.5px solid var(--line);cursor:pointer}
+.cl input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin-top:1px}
+.cl small{display:block;color:var(--mut);font-size:13px}
+.cl label.due small{color:var(--rose);font-weight:700}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g2 .field{margin-top:14px}
+.hist{display:grid}
+.he{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1.5px solid var(--line)}
+.he b{display:block}
+.he span{color:var(--mut);font-size:14px}
+.alert{background:var(--chip);color:var(--ink);border-left:4px solid var(--rose);padding:10px 12px;border-radius:10px;font-size:14px;margin-top:8px}
+.kc{display:grid;justify-items:center;padding:18px 0 14px}
+.kc b{font-size:72px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.kc span{color:var(--mut);font-weight:700}
+.btn.huge{min-height:64px;font-size:19px}
+.btn.stop{background:var(--rose);color:#fff}
 .how{background:var(--card);border-radius:16px;padding:14px 16px}
 .how ol{margin:6px 0 0;padding-left:20px}
 @media(min-width:520px){.app{border-inline:1px solid var(--line)}}
-.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
 .tabs[hidden]{display:none}
 .tabs button{border:0;background:none;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}
 .tabs svg{width:24px;height:24px}
@@ -242,15 +266,18 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
   <div class="card size" id="hSize"></div>
   <div class="card tip" id="hTip"></div>
   <div class="card" id="hNotes"></div>
+  <div class="card info" id="hWeek"></div>
   <div class="card warn"><h3 data-t="dsT"></h3><p style="margin-top:6px" data-t="dsS"></p><ul id="dsL"></ul></div>
   <p class="fine" data-t="disc"></p>
 </section>
 
 <section id="weeks" hidden><div class="today"><h1 data-t="weeksT"></h1></div><div class="wl" id="wlist"></div></section>
+<section id="tools" hidden></section>
 <section id="profile" class="pad" hidden><div id="prof"></div></section>
 <nav class="tabs" id="tabs" hidden>
 <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span data-t="today"></span></button>
 <button data-v="weeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg><span data-t="weeksT"></span></button>
+<button data-v="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Tools</span></button>
 <button data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span data-t="me"></span></button>
 </nav>
 <div id="wv" hidden><div class="wvin" id="wvin">
@@ -584,6 +611,7 @@ function renderHome(){
   $("hStats").innerHTML=`<div><b>${r.toGo}</b><span>${t("left")}</span></div><div><b>${r.gw}</b><span>${t("wLeft")}</span></div><div><b>${Math.round(dd/2.8)}%</b><span>${t("done")}</span></div>`;
   const fr=tl?f[1]:f[0];
   $("hSize").innerHTML=fruitSVG(w)+`<div><h3>${fr?t("size")(fr):t("tiny")}</h3>${f[4]?`<p style="margin-top:6px;font-weight:700">${f[4]}${f[5]?" · "+f[5]:""}</p>`:""}<p class="mut small" style="margin-top:4px">${t("sizeN")}</p></div>`;
+  $("hWeek").innerHTML=`<h2>${L("This week in detail","Detalye ngayong linggo")}</h2>`+weekDetails(w);
   $("hNotes").innerHTML=`<div class="note"><i>${ICON.heart}</i><div><h3>${t("baby")}</h3><p>${tl?f[7]:f[6]}</p></div></div><div class="note"><i>${ICON.bump}</i><div><h3>${t("mom")}</h3><p>${tl?f[9]:f[8]}</p></div></div>`;
   $("dsL").innerHTML=t("ds").map(x=>`<li>${x}</li>`).join("");
   i18n();
@@ -612,7 +640,7 @@ function infoWv(){
   openSheet(`<div class="info"><h2>${t("wl")(vw)}</h2><p class="mut" style="font-weight:700;margin-top:4px">${t("tri")(triOf(vw))}</p>
 <div class="fruit">${fruitSVG(vw)}<div><b>${fr?t("size")(fr):t("tiny")}</b>${f[4]?`<p class="mut">${t("len")}: ${f[4]}${f[5]?` · ${t("wt")}: ${f[5]}`:""}</p>`:""}</div></div>
 <h3>${t("baby")}</h3><p class="mut">${tl?f[7]:f[6]}</p><h3>${t("mom")}</h3><p class="mut">${tl?f[9]:f[8]}</p>
-<p class="mut small" style="margin-top:18px">${t("disc")}</p></div>`);
+${weekDetails(vw)}<p class="mut small" style="margin-top:18px">${t("disc")}</p></div>`);
 }
 const step=n=>{const v=Math.min(40,Math.max(1,vw+n));if(v!==vw){vw=v;renderWv()}};
 $("wvP").onclick=()=>step(-1);$("wvN").onclick=()=>step(1);$("wvI").onclick=infoWv;$("wvU").onclick=infoWv;
@@ -626,6 +654,97 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if($("sheet").classList.contains("open"))closeSheet();else if(!$("wv").hidden)$("wv").hidden=true}
   if(!$("wv").hidden&&!$("sheet").classList.contains("open")){if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)}
 });
+
+// ---------- full weekly details + tools ----------
+const L=(en,tl)=>S.lang==="tl"?tl:en;
+const SYM=[
+ [1,3,[["No symptoms yet for most women","Wala pang sintomas para sa karamihan"]]],
+ [4,13,[["Nausea or vomiting (morning sickness)","Pagduduwal o pagsusuka (paglilihi)"],["Tiredness","Pagod at antok"],["Tender, fuller breasts","Masakit at lumalaking dibdib"],["Needing to pee often","Madalas na pag-ihi"],["Mood swings","Pabago-bagong mood"],["Food cravings or dislikes","Paglilihi o pag-ayaw sa ilang pagkain"],["Light spotting can happen; tell your doctor","Maaaring may kaunting spotting; sabihin sa doktor"]]],
+ [14,27,[["More energy for many women","Mas may lakas ang marami"],["Round ligament pain at the sides of the belly","Kirot sa gilid ng tiyan (round ligament pain)"],["Back ache","Sakit ng likod"],["Stuffy nose or bleeding gums","Baradong ilong o dumudugong gilagid"],["Heartburn and constipation","Heartburn at hirap dumumi"],["Leg cramps","Pulikat sa binti"],["Darker skin patches or a line on the belly","Pag-itim ng ilang bahagi ng balat o guhit sa tiyan"]]],
+ [28,40,[["Shortness of breath","Hingal"],["Swollen feet and ankles","Pamamanas ng paa at bukong-bukong"],["Practice contractions (Braxton Hicks)","Practice contractions (Braxton Hicks)"],["Trouble sleeping","Hirap matulog"],["Needing to pee often again","Madalas ulit na pag-ihi"],["Pelvic pressure and back pain","Bigat sa balakang at sakit ng likod"],["Leaking colostrum from the breasts","Paglabas ng colostrum sa dibdib"]]]];
+const TODO=[
+ [1,3,[["Start folic acid 400 mcg a day","Simulan ang folic acid 400 mcg araw-araw"],["Stop alcohol and smoking","Itigil ang alak at paninigarilyo"]]],
+ [4,8,[["Take a pregnancy test and book your first prenatal visit","Mag-pregnancy test at magpa-schedule ng unang prenatal check-up"],["Ask about first blood and urine tests (CBC, blood type, urinalysis, hepatitis B, HIV, syphilis)","Itanong ang unang blood at urine tests (CBC, blood type, urinalysis, hepatitis B, HIV, syphilis)"],["Keep taking folic acid","Ituloy ang folic acid"]]],
+ [9,13,[["Get a dating ultrasound if you haven't yet","Magpa-ultrasound para sa tamang due date kung hindi pa"],["Ask about first-trimester screening (weeks 11 to 13)","Itanong ang first-trimester screening (week 11 hanggang 13)"],["Get your mother's book or prenatal record from your health center","Kumuha ng mother's book o prenatal record sa health center"]]],
+ [14,17,[["Regular check-up: blood pressure, weight, baby's heartbeat","Regular na check-up: BP, timbang, tibok ng puso ni baby"],["Ask your health center about the tetanus-diphtheria vaccine","Itanong sa health center ang tetanus-diphtheria vaccine"],["Book your anatomy ultrasound for weeks 18 to 22","Magpa-schedule ng anatomy (CAS) ultrasound para sa week 18 hanggang 22"]]],
+ [18,22,[["Anatomy (congenital anomaly) ultrasound","Anatomy (CAS) ultrasound"],["Regular prenatal check-up","Regular na prenatal check-up"]]],
+ [23,27,[["Glucose test (OGTT) for gestational diabetes, weeks 24 to 28","Glucose test (OGTT) para sa gestational diabetes, week 24 hanggang 28"],["Ask about the Tdap (whooping cough) vaccine, often given weeks 27 to 36","Itanong ang Tdap vaccine (para sa whooping cough), madalas sa week 27 hanggang 36"],["Regular prenatal check-up","Regular na prenatal check-up"]]],
+ [28,31,[["Start noticing baby's daily movements (kick counter in Tools)","Simulang bantayan ang araw-araw na galaw ni baby (kick counter sa Tools)"],["Check-ups usually every 2 weeks now","Kadalasang tuwing 2 linggo na ang check-up"],["Ask about a repeat blood count (anemia check)","Itanong ang repeat CBC (para sa anemia)"]]],
+ [32,35,[["Choose where you'll give birth and how you'll get there","Pumili kung saan manganganak at paano pupunta doon"],["Pack your hospital bag","Ihanda ang hospital bag"],["Prepare papers: IDs, PhilHealth, prenatal records","Ihanda ang papeles: ID, PhilHealth, prenatal records"]]],
+ [36,40,[["Weekly check-ups","Lingguhang check-up"],["Learn the signs of labour (contraction timer in Tools)","Alamin ang senyales ng labor (contraction timer sa Tools)"],["Plan for breastfeeding and newborn care","Magplano para sa breastfeeding at pag-aalaga sa newborn"]]]];
+const TIP=[
+ [["Eat a variety: rice or bread, vegetables, fruit, fish, eggs, beans and milk.","Kumain ng iba-iba: kanin o tinapay, gulay, prutas, isda, itlog, munggo at gatas."],["If nausea is bad, try small dry snacks like crackers and drink fluids often.","Kung malala ang pagduduwal, subukan ang maliliit na tuyong pagkain gaya ng crackers at uminom nang madalas."],["Avoid raw or undercooked meat, fish and eggs.","Iwasan ang hilaw o hindi lutong karne, isda at itlog."]],
+ [["Aim for about 30 minutes of light activity most days, like walking.","Mag-ehersisyo nang magaan, mga 30 minuto halos araw-araw, gaya ng paglalakad."],["Eat iron-rich food (malunggay, green leafy vegetables, lean meat) and take iron if prescribed.","Kumain ng pagkaing mayaman sa iron (malunggay, madahong gulay, lean meat) at uminom ng iron kung niresetahan."],["Wear comfortable shoes and stretch your back gently.","Magsuot ng komportableng sapatos at dahan-dahang i-stretch ang likod."]],
+ [["Sleep on your side; use pillows between your knees.","Matulog nang patagilid; gumamit ng unan sa pagitan ng tuhod."],["Put your feet up to ease swelling, but sudden face or hand swelling needs a doctor.","Itaas ang paa para sa pamamanas, pero ang biglang pamamanas ng mukha o kamay ay kailangang ipatingin."],["Rest often and keep your phone charged and bag ready.","Magpahinga nang madalas at laging may charge ang phone at handa ang bag."]]];
+const ASK=[
+ [["Which vitamins should I take, and how much?","Anong vitamins ang dapat kong inumin at gaano karami?"],["Which tests do I need and when?","Anong tests ang kailangan ko at kailan?"],["Which medicines are safe for me?","Anong gamot ang ligtas para sa akin?"]],
+ [["Is my weight gain on track?","Tama ba ang pagdagdag ng timbang ko?"],["Which vaccines do I need?","Anong bakuna ang kailangan ko?"],["Is it safe for me to exercise or travel?","Ligtas ba akong mag-ehersisyo o bumiyahe?"]],
+ [["When should I go to the hospital?","Kailan ako dapat pumunta sa ospital?"],["What if my water breaks?","Paano kung pumutok ang panubigan ko?"],["Who can help me start breastfeeding?","Sino ang makakatulong sa pagsisimula ng breastfeeding?"]]];
+const pick=(arr,w)=>{for(const [a,b,x] of arr)if(w>=a&&w<=b)return x;return []};
+const li=x=>x.map(p=>`<li>${L(p[0],p[1])}</li>`).join("");
+function weekDetails(w){const tr=triOf(w);return `
+<h3>${L("Common symptoms","Karaniwang nararamdaman")}</h3><ul class="dl">${li(pick(SYM,w))}</ul>
+<h3>${L("To do this week","Gagawin ngayong linggo")}</h3><ul class="dl">${li(pick(TODO,w))}</ul>
+<h3>${L("Tips","Mga tip")}</h3><ul class="dl">${li(TIP[tr])}</ul>
+<h3>${L("Questions for your doctor","Mga itatanong sa doktor")}</h3><ul class="dl">${li(ASK[tr])}</ul>`}
+
+// checklist: whole-pregnancy schedule
+const CL=[["c1",6,"First prenatal visit","Unang prenatal check-up"],["c2",8,"First blood and urine tests","Unang blood at urine tests"],["c3",8,"Folic acid every day","Folic acid araw-araw"],["c4",10,"Dating ultrasound","Ultrasound para sa due date"],["c5",12,"Mother's book or prenatal record","Mother's book o prenatal record"],["c6",13,"First-trimester screening (if offered)","First-trimester screening (kung available)"],["c7",16,"Tetanus-diphtheria vaccine (ask health center)","Tetanus-diphtheria vaccine (itanong sa health center)"],["c8",20,"Anatomy (CAS) ultrasound","Anatomy (CAS) ultrasound"],["c9",26,"Glucose test (OGTT)","Glucose test (OGTT)"],["c10",28,"Tdap vaccine (ask your doctor)","Tdap vaccine (itanong sa doktor)"],["c11",28,"Repeat blood count","Repeat CBC"],["c12",32,"Choose birth place and transport","Pumili ng lugar ng panganganak at sasakyan"],["c13",34,"PhilHealth and IDs ready","Handa ang PhilHealth at ID"],["c14",35,"Hospital bag packed","Handa ang hospital bag"],["c15",36,"Weekly check-ups start","Simula ng lingguhang check-up"],["c16",37,"Newborn clothes, diapers and car seat or carrier","Damit, diaper at carrier ni baby"]];
+const fmtT=ms=>{const s=Math.floor(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+const tstr=ts=>{try{return new Date(ts).toLocaleString(loc(),{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
+let kick=null,con=null,tick=null;
+function renderTools(){
+  S.done=S.done||{};S.log=S.log||[];S.kicks=S.kicks||[];S.cons=S.cons||[];
+  const w=S.lmp?wkOf(calc(s2d(S.lmp)).w):1,n=new Date();
+  const dv=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+  const nd=CL.filter(c=>S.done[c[0]]).length;
+  $("tools").innerHTML=`<div class="today"><h1>${L("Tools","Tools")}</h1></div>
+<div class="seg2" role="tablist">${["check","log","kick","con"].map(k=>`<button data-k="${k}" aria-pressed="${toolTab===k}">${{check:L("Checklist","Checklist"),log:L("Journal","Journal"),kick:L("Kicks","Sipa"),con:L("Contractions","Contractions")}[k]}</button>`).join("")}</div>
+<div id="tp"></div>`;
+  const tp=$("tp");
+  if(toolTab==="check"){
+    tp.innerHTML=`<div class="card"><h3>${L("Prenatal checklist","Prenatal checklist")}</h3><p class="mut small">${nd} / ${CL.length} ${L("done","tapos na")}</p><div class="bar1"><i style="width:${nd/CL.length*100}%"></i></div>
+<div class="cl">${CL.map(c=>`<label class="${c[1]<=w&&!S.done[c[0]]?"due":""}"><input type="checkbox" data-c="${c[0]}"${S.done[c[0]]?" checked":""}><span>${L(c[2],c[3])}<small>${L("By week","Bago mag-week")} ${c[1]}${c[1]<=w&&!S.done[c[0]]?" · "+L("due","dapat na"):""}</small></span></label>`).join("")}</div>
+<p class="mut small" style="margin-top:10px">${L("Your doctor or midwife may give a different schedule; follow theirs.","Maaaring iba ang schedule ng iyong doktor o midwife; sundin ang sa kanila.")}</p></div>`;
+    tp.querySelectorAll("[data-c]").forEach(b=>b.onchange=()=>{S.done[b.dataset.c]=b.checked;save();renderTools()});
+  }else if(toolTab==="log"){
+    const last=S.log[0];
+    tp.innerHTML=`<form class="card" id="lf"><h3>${L("Add an entry","Magdagdag ng entry")}</h3>
+<div class="g2"><label class="field"><span>${L("Date","Petsa")}</span><input type="date" id="lD" value="${dv}" required></label><label class="field"><span>${L("Weight (kg)","Timbang (kg)")}</span><input id="lW" inputmode="decimal" placeholder="${last&&last.wt?esc(last.wt):"58.5"}"></label></div>
+<div class="g2"><label class="field"><span>${L("BP top (systolic)","BP itaas (systolic)")}</span><input id="lS" inputmode="numeric" placeholder="110"></label><label class="field"><span>${L("BP bottom (diastolic)","BP ibaba (diastolic)")}</span><input id="lB" inputmode="numeric" placeholder="70"></label></div>
+<label class="field"><span>${L("Symptoms or notes","Sintomas o notes")}</span><input id="lN" maxlength="200" placeholder="${L("e.g. mild back pain","hal. kaunting sakit ng likod")}"></label>
+<button class="btn" style="margin-top:16px">${L("Save","I-save")}</button></form>
+<div class="card"><h3>${L("History","History")}</h3>${S.log.length?`<div class="hist">${S.log.map((e,i)=>{const hi=(+e.s>=140||+e.b>=90);return `<div class="he"><div><b>${esc(e.d)}</b><span>${e.wt?esc(e.wt)+" kg":""}${e.s?` · BP ${esc(e.s)}/${esc(e.b)}`:""}</span>${e.n?`<p class="mut">${esc(e.n)}</p>`:""}${hi?`<p class="alert">${L("High blood pressure. Contact your doctor or go to the hospital, especially with headache, blurred vision or swelling.","Mataas ang BP. Kumonsulta agad sa doktor o pumunta sa ospital, lalo na kung may sakit ng ulo, paglabo ng paningin o pamamanas.")}</p>`:""}</div><button class="ic" data-del="${i}" aria-label="Delete">×</button></div>`}).join("")}</div>`:`<p class="mut">${L("No entries yet. Log your weight and BP after each check-up.","Wala pang entry. I-log ang timbang at BP pagkatapos ng bawat check-up.")}</p>`}</div>`;
+    $("lf").onsubmit=e=>{e.preventDefault();const v=id=>$(id).value.trim().slice(0,200);
+      if(!v("lW")&&!v("lS")&&!v("lN"))return;S.log.unshift({d:v("lD"),wt:v("lW"),s:v("lS"),b:v("lB"),n:v("lN")});S.log.sort((a,b)=>a.d<b.d?1:-1);save();renderTools()};
+    tp.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.log.splice(+b.dataset.del,1);save();renderTools()});
+  }else if(toolTab==="kick"){
+    tp.innerHTML=`<div class="card big"><h3>${L("Kick counter","Bilang ng sipa")}</h3><p class="mut small">${w<28?L("Most useful from week 28. ","Pinakamakabuluhan mula week 28. "):""}${L("Lie on your side and count each movement. Many doctors suggest feeling 10 movements within 2 hours.","Humiga nang patagilid at bilangin ang bawat galaw. Maraming doktor ang nagsasabing dapat may 10 galaw sa loob ng 2 oras.")}</p>
+<div class="kc"><b id="kN">${kick?kick.n:0}</b><span id="kT">${kick?fmtT(Date.now()-kick.t):"0:00"}</span></div>
+${kick?`<button class="btn huge" id="kB">${L("Tap for each kick","Pindutin bawat sipa")}</button><button class="btn ghost" id="kS" style="margin-top:10px">${L("Finish and save","Tapusin at i-save")}</button>`:`<button class="btn huge" id="kGo">${L("Start counting","Simulan")}</button>`}
+<p class="alert" style="margin-top:12px">${L("If your baby is moving less than usual, contact your doctor or go to the hospital right away. Don't wait until the next day.","Kung mas kaunti ang galaw ni baby kaysa karaniwan, kumonsulta agad sa doktor o pumunta sa ospital. Huwag nang hintayin ang susunod na araw.")}</p></div>
+<div class="card"><h3>${L("Past sessions","Mga nakaraan")}</h3>${S.kicks.length?`<div class="hist">${S.kicks.slice(0,20).map(k=>`<div class="he"><div><b>${k.n} ${L("kicks","sipa")}</b><span>${fmtT(k.ms)} · ${esc(tstr(k.t))}</span></div></div>`).join("")}</div>`:`<p class="mut">${L("No sessions yet.","Wala pa.")}</p>`}</div>`;
+    if($("kGo"))$("kGo").onclick=()=>{kick={t:Date.now(),n:0};renderTools()};
+    if($("kB"))$("kB").onclick=()=>{kick.n++;$("kN").textContent=kick.n;if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}};
+    if($("kS"))$("kS").onclick=()=>{S.kicks.unshift({t:kick.t,n:kick.n,ms:Date.now()-kick.t});kick=null;save();renderTools()};
+  }else{
+    const hr=Date.now()-36e5,rec=S.cons.filter(c=>c.s>hr);
+    const avgD=rec.length?rec.reduce((a,c)=>a+c.d,0)/rec.length:0;
+    const ints=rec.map((c,i)=>rec[i+1]?c.s-rec[i+1].s:0).filter(Boolean),avgI=ints.length?ints.reduce((a,b)=>a+b,0)/ints.length:0;
+    tp.innerHTML=`<div class="card big"><h3>${L("Contraction timer","Contraction timer")}</h3><p class="mut small">${L("Tap start when a contraction begins and stop when it ends.","Pindutin ang start pag nagsimula ang contraction at stop pag natapos.")}</p>
+<div class="kc"><b id="cT">${con?fmtT(Date.now()-con):"0:00"}</b><span>${con?L("contraction in progress","may contraction ngayon"):L("ready","handa")}</span></div>
+<button class="btn huge ${con?"stop":""}" id="cB">${con?L("Stop","Stop"):L("Start contraction","Simulan ang contraction")}</button>
+<div class="stats" style="margin-top:14px"><div><b>${rec.length}</b><span>${L("last hour","nakaraang oras")}</span></div><div><b>${avgD?fmtT(avgD):"–"}</b><span>${L("avg length","average haba")}</span></div><div><b>${avgI?fmtT(avgI):"–"}</b><span>${L("avg apart","average pagitan")}</span></div></div>
+${avgI&&avgI<=6*6e4&&avgD>=50e3&&rec.length>=6?`<p class="alert">${L("Your contractions look regular and close together. Call your doctor or go to the hospital as advised.","Mukhang regular at malapit na ang pagitan ng contractions mo. Tawagan ang doktor o pumunta sa ospital ayon sa payo.")}</p>`:""}
+<p class="mut small" style="margin-top:10px">${L("A common guide (5-1-1): contractions about every 5 minutes, lasting about 1 minute, for 1 hour. Go right away if your water breaks, you're bleeding, or the baby moves less.","Karaniwang gabay (5-1-1): contractions mga bawat 5 minuto, mga 1 minuto ang haba, sa loob ng 1 oras. Pumunta agad kung pumutok ang panubigan, may pagdurugo, o humina ang galaw ni baby.")}</p></div>
+<div class="card"><h3>${L("History","History")}</h3>${S.cons.length?`<div class="hist">${S.cons.slice(0,20).map((c,i)=>`<div class="he"><div><b>${fmtT(c.d)}</b><span>${esc(tstr(c.s))}${S.cons[i+1]?" · "+L("apart","pagitan")+" "+fmtT(c.s-S.cons[i+1].s):""}</span></div></div>`).join("")}</div><button class="btn ghost" id="cClr" style="margin-top:12px">${L("Clear history","Burahin ang history")}</button>`:`<p class="mut">${L("No contractions logged.","Wala pang naka-log.")}</p>`}</div>`;
+    $("cB").onclick=()=>{if(con){S.cons.unshift({s:con,d:Date.now()-con});con=null;save()}else con=Date.now();renderTools()};
+    if($("cClr"))$("cClr").onclick=()=>{S.cons=[];save();renderTools()};
+  }
+  $("tools").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{toolTab=b.dataset.k;renderTools()});
+  clearInterval(tick);if(kick||con)tick=setInterval(()=>{if(kick&&$("kT"))$("kT").textContent=fmtT(Date.now()-kick.t);if(con&&$("cT"))$("cT").textContent=fmtT(Date.now()-con)},500);
+}
+let toolTab="check";
 
 // ---------- sheet, settings ----------
 function openSheet(h){$("shB").innerHTML=h;$("sheet").classList.add("open");$("scrim").classList.add("on");$("sheet").scrollTop=0}
@@ -659,14 +778,14 @@ $("photo").onchange=e=>{
   rd.readAsDataURL(file);e.target.value="";
 };
 function setLang(l){S.lang=l;save();document.documentElement.lang=l==="tl"?"tl":"en";i18n();
-  if(!$("ob").hidden)renderOb();if(S.lmp){renderHome();renderWeeks();settings()}if(!$("wv").hidden)renderWv()}
+  if(!$("ob").hidden)renderOb();if(S.lmp){renderHome();renderWeeks();settings();if(!$("tools").hidden)renderTools()}if(!$("wv").hidden)renderWv()}
 $("obLang").onclick=()=>setLang(S.lang==="tl"?"en":"tl");
 function i18n(){document.querySelectorAll("[data-t]").forEach(e=>{const v=t(e.dataset.t);if(typeof v==="string")e.textContent=v})}
 function show(id){
-  ["ob","home","weeks","profile"].forEach(x=>{const e=$(x),on=x===id;if(on&&e.hidden){e.classList.remove("view");void e.offsetWidth;e.classList.add("view")}e.hidden=!on});
+  ["ob","home","weeks","tools","profile"].forEach(x=>{const e=$(x),on=x===id;if(on&&e.hidden){e.classList.remove("view");void e.offsetWidth;e.classList.add("view")}e.hidden=!on});
   const tabbed=id!=="ob";$("tabs").hidden=!tabbed;document.querySelector(".app").classList.toggle("has-tabs",tabbed);
   document.querySelectorAll(".tabs button").forEach(b=>b.dataset.v===id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-  if(id==="profile")settings();scrollTo(0,0);if(id==="weeks"){renderWeeks();const c=$("wlist").querySelector(".cur");if(c)scrollTo(0,c.getBoundingClientRect().top+scrollY-160)}}
+  if(id==="profile")settings();if(id==="tools")renderTools();scrollTo(0,0);if(id==="weeks"){renderWeeks();const c=$("wlist").querySelector(".cur");if(c)scrollTo(0,c.getBoundingClientRect().top+scrollY-160)}}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
 function renderWeeks(){
   if(!S.lmp)return;const cur=wkOf(calc(s2d(S.lmp)).w),tl=S.lang==="tl";let h="";
