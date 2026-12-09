@@ -149,6 +149,27 @@ p{margin:0}
 .how{background:var(--card);border-radius:16px;padding:14px 16px}
 .how ol{margin:6px 0 0;padding-left:20px}
 @media(min-width:520px){.app{border-inline:1px solid var(--line)}}
+.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+.tabs[hidden]{display:none}
+.tabs button{border:0;background:none;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut)}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--rose)}
+.app.has-tabs{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wl{list-style:none;margin:0;padding:0 14px}
+.wl h3{padding:18px 4px 8px;color:var(--mut);font-size:14px}
+.wl button{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:var(--card);border-radius:18px;padding:10px 14px;margin-bottom:8px}
+.wl button svg{width:52px;height:52px}
+.wl button.cur{background:var(--chip);box-shadow:inset 0 0 0 2px var(--rose)}
+.wl b{display:block;font-size:16px}
+.wl span{color:var(--mut);font-size:14px}
+.wl em{font-style:normal;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(80% 60% at 50% 45%,#f9dcc8,#c97557 70%,#7c3523);color:#fff;transition:opacity .45s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .orb{width:150px;height:150px;border-radius:50%;overflow:hidden;background:radial-gradient(#f9dcc8,#eeb093);box-shadow:0 0 0 6px #ffffff33}
+#splash .orb svg{width:100%;height:100%}
+#splash b{font-size:34px;font-weight:800;letter-spacing:-.02em}
 .hero svg.baby,.wvin svg.baby{animation:float 7s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-1.2deg)}}
 svg.baby .breathe{transform-box:fill-box;transform-origin:50% 60%;animation:breathe 4s ease-in-out infinite}
@@ -167,6 +188,7 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="orb" id="spOrb"></div><b>Siyam</b></div>
 <div class="app">
 
 <section id="ob" class="pad" hidden>
@@ -203,6 +225,13 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
   <p class="fine" data-t="disc"></p>
 </section>
 
+<section id="weeks" hidden><div class="today"><h1 data-t="weeksT"></h1></div><div class="wl" id="wlist"></div></section>
+<section id="profile" class="pad" hidden><div id="prof"></div></section>
+<nav class="tabs" id="tabs" hidden>
+<button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span data-t="today"></span></button>
+<button data-v="weeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg><span data-t="weeksT"></span></button>
+<button data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span data-t="me"></span></button>
+</nav>
 <div id="wv" hidden><div class="wvin" id="wvin">
   <div id="wvPic"></div>
   <div class="wvcap"><h2 id="wvT"></h2><p id="wvS"></p></div>
@@ -223,7 +252,7 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
 <script>
 {
 const T={en:{
-today:"Today",obT:"Set your due date",obS:"Select how you want to estimate your due date. You can change it any time.",nameQ:"What should we call you? (optional)",based:"Based on",mLmp:"Last period",mEdd:"Due date",date:"Date",
+today:"Today",wn:w=>`Week ${w}`,weeksT:"Weeks",me:"Profile",obT:"Set your due date",obS:"Select how you want to estimate your due date. You can change it any time.",nameQ:"What should we call you? (optional)",based:"Based on",mLmp:"Last period",mEdd:"Due date",date:"Date",
 obF:"Your due date is 280 days (40 weeks) after the first day of your last period. A date from an early ultrasound is more accurate if you have one.",cont:"Continue",
 cong:"Congratulations!",wya:"Where you are",
 r1:d=>`Your estimated due date is <b>${d}</b>.`,r2:(w,d)=>`This means you're <b>${w} ${w===1?"week":"weeks"}</b> and <b>${d} ${d===1?"day":"days"}</b> pregnant.`,r3:(w,d)=>`This means you have <b>${w} ${w===1?"week":"weeks"}</b> and <b>${d} ${d===1?"day":"days"}</b> to go.`,
@@ -242,7 +271,7 @@ settings:"Profile and settings",name:"Your name",photo:"Change photo",rmPhoto:"R
 inst:"Install on iPhone",instS:["Open the app's link in Safari.","Tap the Share button.","Choose Add to Home Screen, then Add."],saved:"Saved only on this device; no account needed.",
 len:"Length",wt:"Weight"},
 tl:{
-today:"Ngayon",obT:"Itakda ang due date mo",obS:"Piliin kung paano tatantiyahin ang due date. Puwede mo itong palitan kahit kailan.",nameQ:"Ano ang itatawag namin sa'yo? (optional)",based:"Batay sa",mLmp:"Huling regla",mEdd:"Due date",date:"Petsa",
+today:"Ngayon",wn:w=>`Linggo ${w}`,weeksT:"Mga linggo",me:"Profile",obT:"Itakda ang due date mo",obS:"Piliin kung paano tatantiyahin ang due date. Puwede mo itong palitan kahit kailan.",nameQ:"Ano ang itatawag namin sa'yo? (optional)",based:"Batay sa",mLmp:"Huling regla",mEdd:"Due date",date:"Petsa",
 obF:"Ang due date ay 280 araw (40 linggo) mula sa unang araw ng huling regla. Mas tumpak ang petsa mula sa maagang ultrasound kung mayroon ka.",cont:"Magpatuloy",
 cong:"Congratulations!",wya:"Nasaan ka na",
 r1:d=>`Ang tantiyang due date mo ay <b>${d}</b>.`,r2:(w,d)=>`Ibig sabihin, <b>${w} linggo</b> at <b>${d} araw</b> ka nang buntis.`,r3:(w,d)=>`May <b>${w} linggo</b> at <b>${d} araw</b> ka pa.`,
@@ -507,7 +536,7 @@ function openSheet(h){$("shB").innerHTML=h;$("sheet").classList.add("open");$("s
 function closeSheet(){$("sheet").classList.remove("open");$("scrim").classList.remove("on")}
 $("shX").onclick=closeSheet;$("scrim").onclick=closeSheet;
 function settings(){
-  openSheet(`<h2>${t("settings")}</h2><div class="set">
+  $("prof").innerHTML=(`<h1>${t("me")}</h1><div class="set">
 <label class="field" style="margin:0"><span>${t("name")}</span><input id="sName" maxlength="30" value="${esc(S.name||"")}"></label>
 <div class="two"><button id="sPh">${t("photo")}</button><button id="sRm"${S.photo?"":" disabled"}>${t("rmPhoto")}</button></div>
 <h3 style="margin-top:6px">${t("lang")}</h3>
@@ -515,32 +544,46 @@ function settings(){
 <button class="btn" id="sChg">${t("edit")}</button>
 <div class="how"><h3>${t("inst")}</h3><ol>${t("instS").map(x=>`<li>${x}</li>`).join("")}</ol></div>
 <button class="btn ghost" id="sRst">${t("rst")}</button><p class="mut small">${t("saved")}</p></div>`);
+  const B=$("prof");
   $("sName").oninput=e=>{S.name=e.target.value.trim().slice(0,30);save();renderHome()};
   $("sPh").onclick=()=>$("photo").click();
   $("sRm").onclick=()=>{S.photo="";save();renderHome();settings()};
-  $("shB").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);settings()});
-  $("sChg").onclick=()=>{closeSheet();startOb()};
+  B.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);settings()});
+  $("sChg").onclick=()=>startOb();
   let armed=false;$("sRst").onclick=()=>{if(!armed){armed=true;$("sRst").textContent=t("rst2");return}
-    try{localStorage.removeItem(KEY);localStorage.removeItem("siyam.v1")}catch(e){}S={lang:S.lang,lmp:null,name:"",photo:""};closeSheet();startOb()};
+    try{localStorage.removeItem(KEY);localStorage.removeItem("siyam.v1")}catch(e){}S={lang:S.lang,lmp:null,name:"",photo:""};startOb()};
 }
-$("av").onclick=settings;
+$("av").onclick=()=>show("profile");
 $("photo").onchange=e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
   const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
     const c=document.createElement("canvas"),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;
     c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
-    S.photo=c.toDataURL("image/jpeg",.82);save();renderHome();if($("sheet").classList.contains("open"))settings()};im.src=rd.result};
+    S.photo=c.toDataURL("image/jpeg",.82);save();renderHome();settings()};im.src=rd.result};
   rd.readAsDataURL(file);e.target.value="";
 };
 function setLang(l){S.lang=l;save();document.documentElement.lang=l==="tl"?"tl":"en";i18n();
-  if(!$("ob").hidden)renderOb();if(S.lmp&&!$("home").hidden)renderHome();if(!$("wv").hidden)renderWv()}
+  if(!$("ob").hidden)renderOb();if(S.lmp){renderHome();renderWeeks();settings()}if(!$("wv").hidden)renderWv()}
 $("obLang").onclick=()=>setLang(S.lang==="tl"?"en":"tl");
 function i18n(){document.querySelectorAll("[data-t]").forEach(e=>{const v=t(e.dataset.t);if(typeof v==="string")e.textContent=v})}
-function show(id){["ob","home"].forEach(x=>$(x).hidden=x!==id)}
+function show(id){
+  ["ob","home","weeks","profile"].forEach(x=>{const e=$(x),on=x===id;if(on&&e.hidden){e.classList.remove("view");void e.offsetWidth;e.classList.add("view")}e.hidden=!on});
+  const tabbed=id!=="ob";$("tabs").hidden=!tabbed;document.querySelector(".app").classList.toggle("has-tabs",tabbed);
+  document.querySelectorAll(".tabs button").forEach(b=>b.dataset.v===id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  if(id==="profile")settings();scrollTo(0,0);if(id==="weeks"){renderWeeks();const c=$("wlist").querySelector(".cur");if(c)scrollTo(0,c.getBoundingClientRect().top+scrollY-160)}}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
+function renderWeeks(){
+  if(!S.lmp)return;const cur=wkOf(calc(s2d(S.lmp)).w),tl=S.lang==="tl";let h="";
+  for(let w=1;w<=40;w++){if(w===1||w===14||w===28)h+=`<h3>${t("tri")(triOf(w))}</h3>`;const f=W[w],fr=tl?f[1]:f[0];
+    h+=`<button data-w="${w}" class="${w===cur?"cur":""}">${fruitSVG(w)}<div><b>${t("wn")(w)}</b><span>${fr?fr.replace(/^an? /,""):t("tiny")}</span></div><em>${f[4]||""}</em></button>`}
+  $("wlist").innerHTML=h;
+}
+$("wlist").onclick=e=>{const b=e.target.closest("button");if(b)openWv(+b.dataset.w)};
 
 document.documentElement.lang=S.lang==="tl"?"tl":"en";
 i18n();
 if(S.lmp){renderHome();show("home")}else startOb();
+$("spOrb").innerHTML=babySVG(20);setTimeout(()=>$("splash").classList.add("out"),900);setTimeout(()=>$("splash").remove(),1500);
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }
 </script>
