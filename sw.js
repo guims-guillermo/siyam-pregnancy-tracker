@@ -1,5 +1,5 @@
-const C="siyam-v10";
-const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"].concat([3,6,7,8,10,12,17,18,19,20,21,22,23,24,29,30,31,32,33,34,35,36,37,38,39,40].map(w=>"img/week-"+String(w).padStart(2,"0")+".jpg"));
+const C="siyam-v11";
+const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png","config.js"].concat([3,6,7,8,10,12,17,18,19,20,21,22,23,24,29,30,31,32,33,34,35,36,37,38,39,40].map(w=>"img/week-"+String(w).padStart(2,"0")+".jpg"));
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{

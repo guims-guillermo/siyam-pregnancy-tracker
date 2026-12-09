@@ -10,6 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Siyam">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -190,6 +192,13 @@ p{margin:0}
 .kc span{color:var(--mut);font-weight:700}
 .btn.huge{min-height:64px;font-size:19px}
 .btn.stop{background:var(--rose);color:#fff}
+.lgtop{display:grid;justify-items:center;text-align:center;gap:10px;padding:24px 0 26px}
+.orb2{width:120px;height:120px;border-radius:50%;overflow:hidden;background:radial-gradient(#f9dcc8,#c97557)}
+.orb2 svg{width:100%;height:100%;position:static}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.or{display:flex;align-items:center;gap:12px;color:var(--mut);margin:18px 0;font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1.5px;background:var(--line)}
+.linkb{display:block;margin:10px auto 0;border:0;background:none;color:var(--teal);font-weight:700;min-height:44px;text-decoration:underline}
 .how{background:var(--card);border-radius:16px;padding:14px 16px}
 .how ol{margin:6px 0 0;padding-left:20px}
 @media(min-width:520px){.app{border-inline:1px solid var(--line)}}
@@ -235,6 +244,7 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
 <div id="splash" aria-hidden="true"><div class="orb" id="spOrb"></div><b>Siyam</b></div>
 <div class="app">
 
+<section id="login" class="pad" hidden><div id="lg"></div></section>
 <section id="ob" class="pad" hidden>
   <div class="back"><span class="brand">Siyam</span><button class="ic" id="obLang" aria-label="Change language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button></div>
   <h1><span data-t="obT"></span></h1>
@@ -297,6 +307,7 @@ svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><button class="ic x" id="shX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="shB"></div></div>
 </div>
 
+<script src="config.js"></script>
 <script>
 {
 const T={en:{
@@ -384,7 +395,9 @@ const W=[null,
 const KEY="siyam.v2";
 let S={lang:"en",lmp:null,name:"",photo:""};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s);else{const o=JSON.parse(localStorage.getItem("siyam.v1")||"null");if(o&&o.lmp)S.lmp=o.lmp}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const CFG=window.SIYAM_CONFIG||{};let sb=null,user=null,pushT=null;
+const cloud=()=>!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const save=()=>{S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(sb&&user){clearTimeout(pushT);pushT=setTimeout(()=>{sb.from("profiles").upsert({id:user.id,data:S,updated_at:new Date().toISOString()}).then(r=>{if(r.error)console.warn(r.error.message)})},800)}};
 const $=id=>document.getElementById(id);
 const t=k=>T[S.lang][k];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -759,13 +772,16 @@ function settings(){
 <div class="two"><button data-l="en" aria-pressed="${S.lang==="en"}">English</button><button data-l="tl" aria-pressed="${S.lang==="tl"}">Tagalog</button></div>
 <button class="btn" id="sChg">${t("edit")}</button>
 <div class="how"><h3>${t("inst")}</h3><ol>${t("instS").map(x=>`<li>${x}</li>`).join("")}</ol></div>
-<button class="btn ghost" id="sRst">${t("rst")}</button><p class="mut small">${t("saved")}</p></div>`);
+<div class="how" id="acct">${user?`<h3>${L("Account","Account")}</h3><p class="mut">${L("Signed in as","Naka-login bilang")} <b>${esc(user.email||"")}</b></p><p class="mut small">${L("Your data is backed up and syncs to any phone where you sign in.","Naka-backup ang data mo at sync sa kahit anong phone na pag-login-an mo.")}</p><button class="btn ghost" id="sOut" style="margin-top:10px">${L("Sign out","Mag-sign out")}</button>`:cloud()?`<h3>${L("Back up your data","I-backup ang data mo")}</h3><p class="mut small">${L("Sign in with Google or email to keep your data safe and use it on any phone.","Mag-login gamit ang Google o email para ligtas ang data mo at magamit sa kahit anong phone.")}</p><button class="btn" id="sIn" style="margin-top:10px">${L("Sign in","Mag-login")}</button>`:`<p class="mut small">${t("saved")}</p>`}</div>
+<button class="btn ghost" id="sRst">${t("rst")}</button></div>`);
   const B=$("prof");
   $("sName").oninput=e=>{S.name=e.target.value.trim().slice(0,30);save();renderHome()};
   $("sPh").onclick=()=>$("photo").click();
   $("sRm").onclick=()=>{S.photo="";save();renderHome();settings()};
   B.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);settings()});
   $("sChg").onclick=()=>startOb();
+  if($("sOut"))$("sOut").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}user=null;try{localStorage.removeItem(KEY)}catch(e){}S={lang:S.lang,lmp:null,name:"",photo:""};renderLogin();show("login")};
+  if($("sIn"))$("sIn").onclick=()=>{renderLogin();show("login")};
   let armed=false;$("sRst").onclick=()=>{if(!armed){armed=true;$("sRst").textContent=t("rst2");return}
     try{localStorage.removeItem(KEY);localStorage.removeItem("siyam.v1")}catch(e){}S={lang:S.lang,lmp:null,name:"",photo:""};startOb()};
 }
@@ -783,8 +799,8 @@ function setLang(l){S.lang=l;save();document.documentElement.lang=l==="tl"?"tl":
 $("obLang").onclick=()=>setLang(S.lang==="tl"?"en":"tl");
 function i18n(){document.querySelectorAll("[data-t]").forEach(e=>{const v=t(e.dataset.t);if(typeof v==="string")e.textContent=v})}
 function show(id){
-  ["ob","home","weeks","tools","profile"].forEach(x=>{const e=$(x),on=x===id;if(on&&e.hidden){e.classList.remove("view");void e.offsetWidth;e.classList.add("view")}e.hidden=!on});
-  const tabbed=id!=="ob";$("tabs").hidden=!tabbed;document.querySelector(".app").classList.toggle("has-tabs",tabbed);
+  ["login","ob","home","weeks","tools","profile"].forEach(x=>{const e=$(x),on=x===id;if(on&&e.hidden){e.classList.remove("view");void e.offsetWidth;e.classList.add("view")}e.hidden=!on});
+  const tabbed=id!=="ob"&&id!=="login";$("tabs").hidden=!tabbed;document.querySelector(".app").classList.toggle("has-tabs",tabbed);
   document.querySelectorAll(".tabs button").forEach(b=>b.dataset.v===id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   if(id==="profile")settings();if(id==="tools")renderTools();scrollTo(0,0);if(id==="weeks"){renderWeeks();const c=$("wlist").querySelector(".cur");if(c)scrollTo(0,c.getBoundingClientRect().top+scrollY-160)}}
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
@@ -796,10 +812,46 @@ function renderWeeks(){
 }
 $("wlist").onclick=e=>{const b=e.target.closest("button");if(b)openWv(+b.dataset.w)};
 
+// ---------- login ----------
+const GICON=`<svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+function renderLogin(msg){
+  $("lg").innerHTML=`<div class="lgtop"><div class="orb2"><img src="img/week-33.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div><h1>Siyam</h1><p class="mut" style="font-size:17px">${L("Your pregnancy, week by week. Sign in to keep your data safe on any phone.","Ang pagbubuntis mo, linggo-linggo. Mag-login para ligtas ang data mo sa kahit anong phone.")}</p></div>
+<button class="btn gbtn" id="gIn">${GICON}<span>${L("Continue with Google","Magpatuloy gamit ang Google")}</span></button>
+<div class="or"><span>${L("or","o")}</span></div>
+<form id="eF"><label class="field" style="margin-top:0"><span>Email</span><input type="email" id="eM" autocomplete="email" required placeholder="name@gmail.com"></label>
+<button class="btn" style="margin-top:12px">${L("Email me a login link","I-email ang login link")}</button></form>
+<p id="lgMsg" class="${msg&&msg.err?"alert":"mut"}" style="margin-top:14px" aria-live="polite">${msg?esc(msg.t):""}</p>
+<button class="linkb" id="gst">${L("Continue without an account (saved on this phone only)","Magpatuloy nang walang account (sa phone na ito lang naka-save)")}</button>
+<p class="mut small" style="margin-top:18px">${L("We only use your email to sign you in. Your pregnancy data is private to your account.","Ginagamit lang ang email mo para sa login. Pribado sa account mo ang data mo.")}</p>`;
+  $("gIn").onclick=async()=>{try{if(!sb)throw new Error(L("Login is not set up yet.","Hindi pa naka-setup ang login."));const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)throw error}catch(e){renderLogin({t:e.message,err:1})}};
+  $("eF").onsubmit=async e=>{e.preventDefault();const em=$("eM").value.trim();try{if(!sb)throw new Error(L("Login is not set up yet.","Hindi pa naka-setup ang login."));const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;renderLogin({t:L("Check your email ("+em+") and tap the link to sign in.","Tingnan ang email mo ("+em+") at pindutin ang link para makapag-login.")})}catch(err){renderLogin({t:err.message,err:1})}};
+  $("gst").onclick=()=>{S.guest=true;save();route()};
+}
+function route(){if(S.lmp){renderHome();show("home")}else startOb()}
+async function pull(){
+  const r=await sb.from("profiles").select("data").eq("id",user.id).maybeSingle();
+  if(!r.error&&r.data&&r.data.data){const d=r.data.data;if(!S._t||!S.lmp||(d._t||0)>=(S._t||0))S=Object.assign({lang:S.lang},d)}
+  const m=user.user_metadata||{};if(!S.name&&m.full_name)S.name=String(m.full_name).split(" ")[0].slice(0,30);if(!S.photo&&m.avatar_url&&/^https:/.test(m.avatar_url))S.photo=m.avatar_url;
+  delete S.guest;save();
+}
+async function boot(){
+  if(cloud()){
+    try{
+      await new Promise((ok,no)=>{if(window.supabase)return ok();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+      sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+      const {data}=await sb.auth.getSession();
+      if(data&&data.session){user=data.session.user;await pull()}
+      sb.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_IN"&&ses&&(!user||user.id!==ses.user.id)){user=ses.user;pull().then(route)}});
+      if(location.search.includes("code=")||location.hash.includes("access_token"))history.replaceState(null,"",location.pathname);
+      if(!user&&!S.guest){renderLogin();show("login");return}
+    }catch(e){if(!S.lmp&&!S.guest){renderLogin({t:L("You're offline. You can continue without an account.","Offline ka. Puwede kang magpatuloy nang walang account."),err:1});show("login");return}}
+  }
+  route();
+}
 document.documentElement.lang=S.lang==="tl"?"tl":"en";
 i18n();
-if(S.lmp){renderHome();show("home")}else startOb();
-$("spOrb").innerHTML=babySVG(20);setTimeout(()=>$("splash").classList.add("out"),900);setTimeout(()=>$("splash").remove(),1500);
+boot();
+$("spOrb").innerHTML='<img src="img/week-33.jpg" alt="" style="width:100%;height:100%;object-fit:cover">';setTimeout(()=>$("splash").classList.add("out"),900);setTimeout(()=>$("splash").remove(),1500);
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 }
 </script>
