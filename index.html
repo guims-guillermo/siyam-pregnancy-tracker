@@ -100,7 +100,7 @@ p{margin:0}
 .gbar{height:8px;border-radius:4px;background:#ffffff26;margin-top:6px;overflow:hidden}
 .gbar i{display:block;height:100%;background:#ff9fb6;border-radius:4px}
 .wvin.photo{background:#2f0d0e}
-.pw{position:absolute;inset:0;display:grid;place-content:center;padding-bottom:40px}
+.pw{position:absolute;inset:0;display:grid;grid-template-columns:100%;align-content:center;padding-bottom:40px}
 .tip{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center}
 .cal1{width:56px;border-radius:12px;overflow:hidden;text-align:center;background:var(--bg);box-shadow:0 0 0 1.5px var(--line)}
 .cal1 small{display:block;background:var(--rose);color:#fff;font-size:11px;font-weight:800;padding:2px 0}
@@ -446,12 +446,60 @@ function babySVG(w,tall){
   return `<svg class="baby" viewBox="0 0 400 ${VH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${defs}${fig}</svg>`;
 }
 
-const IMGW=[3,6,7,8,10,12];
+function fetusSVG(w){
+  const id="fz"+w+"_"+Math.floor(Math.random()*1e6);
+  const p=Math.max(0,Math.min(1,(w-13)/27));
+  const s=.6+.4*p, hb=1.14-.2*p, fat=1+.1*Math.max(0,(w-24)/16);
+  let seed=w*7919+13,dots="";const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<46;i++)dots+=`<circle cx="${(rnd()*600).toFixed(0)}" cy="${(rnd()*425).toFixed(0)}" r="${(rnd()*1.6+.4).toFixed(1)}" fill="#ffd9c8" opacity="${(rnd()*.25+.05).toFixed(2)}"/>`;
+  const sk=`url(#${id}s)`;
+  const hair=w>=22?Math.min(.3,(w-20)/40):0;
+  return `<svg class="art" viewBox="0 0 600 425" role="img" aria-label="Illustration of a baby at week ${w}"><defs>
+<radialGradient id="${id}bg" cx=".52" cy=".5" r=".75"><stop offset="0" stop-color="#9a3322"/><stop offset=".45" stop-color="#5e1914"/><stop offset="1" stop-color="#2a0b0c"/></radialGradient>
+<radialGradient id="${id}s" cx=".62" cy=".32" r=".9"><stop offset="0" stop-color="#ffe6dc"/><stop offset=".4" stop-color="#ffb9a6"/><stop offset=".8" stop-color="#ef8672"/><stop offset="1" stop-color="#c9584a"/></radialGradient>
+<filter id="${id}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="${id}e" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<filter id="${id}l" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter></defs>
+<rect width="600" height="425" fill="url(#${id}bg)"/>
+<ellipse cx="350" cy="210" rx="150" ry="120" fill="#ff9a5e" opacity=".35" filter="url(#${id}l)"/>
+${dots}
+<path d="M360 300C420 300 450 240 500 250C545 258 560 210 610 200" fill="none" stroke="#ffb3a0" stroke-width="${16*s}" stroke-linecap="round" opacity=".75" filter="url(#${id}e)"/>
+<path d="M360 300C420 300 450 240 500 250C545 258 560 210 610 200" fill="none" stroke="#fff" stroke-width="${3*s}" stroke-dasharray="14 18" opacity=".35"/>
+<g transform="translate(320 212) scale(${s.toFixed(3)}) translate(-320 -212)">
+<g filter="url(#${id}g)" opacity=".75"><path d="M330 35C390 35 425 75 420 130C416 180 400 200 392 300C396 360 360 395 320 395C268 395 228 352 228 300C226 250 250 205 262 180C245 140 250 60 330 35Z" fill="#ff9f86"/></g>
+<g filter="url(#${id}e)">
+<path d="M${300-10*(fat-1)*100/10} 190C${250-30*(fat-1)} 200 ${225-40*(fat-1)} 250 ${228-40*(fat-1)} 300C${231-40*(fat-1)} 352 270 388 320 388C368 388 ${398+30*(fat-1)} 352 ${394+30*(fat-1)} 300C392 258 372 214 340 200Z" fill="${sk}"/>
+<path d="M300 352C330 345 370 330 392 318" fill="none" stroke="${sk}" stroke-width="${50*fat}" stroke-linecap="round"/>
+<path d="M392 318C385 350 362 378 340 392" fill="none" stroke="${sk}" stroke-width="${36*fat}" stroke-linecap="round"/>
+<ellipse cx="326" cy="400" rx="30" ry="13" fill="${sk}" transform="rotate(-12 326 400)"/>
+<path d="M304 396q-3 8 2 12M312 398q-3 8 2 11" stroke="#c9584a" stroke-width="1.6" fill="none" opacity=".6"/>
+<g transform="translate(330 200) scale(${hb.toFixed(3)}) translate(-330 -200)">
+<path d="M330 35C385 35 412 70 412 100C412 112 418 126 422 138C424 144 418 147 414 148C418 152 416 158 411 159C414 164 411 170 405 171C404 182 396 192 380 198C360 206 330 208 305 198C262 182 245 140 250 105C256 62 290 35 330 35Z" fill="${sk}"/>
+<path d="M276 80C298 52 350 46 388 70" fill="none" stroke="#7a3226" stroke-width="12" stroke-linecap="round" opacity="${hair}" filter="url(#${id}e)"/>
+<path d="M372 114Q384 123 397 116" fill="none" stroke="#9c4436" stroke-width="3" stroke-linecap="round"/>
+<path d="M370 100Q384 94 398 100" fill="none" stroke="#d98270" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+<path d="M409 160Q404 163 398 162" fill="none" stroke="#b6564a" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="380" cy="140" rx="17" ry="11" fill="#ff8d7a" opacity=".35"/>
+<path d="M318 112C300 108 292 128 300 142C306 152 318 150 322 142" fill="#f6a08c" stroke="#c9584a" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="350" cy="70" rx="42" ry="20" fill="#fff" opacity=".28" transform="rotate(-10 350 70)"/>
+</g>
+<path d="M336 212C350 240 356 258 360 272" fill="none" stroke="${sk}" stroke-width="${30*fat}" stroke-linecap="round"/>
+<path d="M360 272C380 250 392 222 396 200" fill="none" stroke="${sk}" stroke-width="${25*fat}" stroke-linecap="round"/>
+<path d="M386 206C384 188 400 178 412 186C420 192 416 206 406 210C398 213 388 212 386 206Z" fill="${sk}"/>
+<path d="M404 186q6 6 2 14M410 190q5 5 1 12" stroke="#c9584a" stroke-width="1.6" fill="none" opacity=".6"/>
+<path d="M246 260C240 300 250 340 280 365" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".2"/>
+</g></g>
+<text x="586" y="414" text-anchor="end" font-size="10" fill="#ffd9c8" opacity=".55" font-family="sans-serif">Siyam illustration</text>
+</svg>`;
+}
+
+const IMGW=[3,6,7,8,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40];
 const imgWeek=w=>{if(w<3)return 0;let k=3;for(const x of IMGW)if(w>=x)k=x;return k};
 function babyArt(w,tall){
   const k=imgWeek(w);if(!k)return babySVG(w,tall);
+  const own=k>=13;
   const img=`<img class="art" src="img/week-${String(k).padStart(2,"0")}.jpg" width="600" height="425" alt="3D illustration of a baby at week ${k}">`;
-  const cr=`<span class="credit">${k!==w?t("near")(k)+" · ":""}Image: <a href="https://www.medicalgraphics.de" target="_blank" rel="noopener">www.MedicalGraphics.de</a>, <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener">CC BY-ND 4.0</a></span>`;
+  const cr=own?`<span class="credit">${S.lang==="tl"?"AI-generated na larawan; para sa ilustrasyon lang":"AI-generated image; for illustration only"}</span>`:`<span class="credit">${k!==w?t("near")(k)+" · ":""}Image: <a href="https://www.medicalgraphics.de" target="_blank" rel="noopener">www.MedicalGraphics.de</a>, <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener">CC BY-ND 4.0</a></span>`;
   const f=W[w],m=(f[4]||"").match(/([\d.]+)\s*(mm|cm)/),cm=m?(+m[1])/(m[2]==="mm"?10:1):0,tl=S.lang==="tl";
   const chip=`<div class="wkc">${fruitSVG(w)}<div><b>${t("wn")(w)}${(tl?f[1]:f[0])?" · "+esc((tl?f[1]:f[0]).replace(/^an? /,"")):""}</b><span>${[f[4],f[5]].filter(Boolean).join(" · ")}</span><div class="gbar"><i style="width:${Math.max(2,Math.min(100,cm/51.2*100)).toFixed(1)}%"></i></div></div></div>`;
   return tall?`<div class="pw">${img}${cr}${chip}</div>`:img+cr+chip;
