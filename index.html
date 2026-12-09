@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Siyam pregnancy tracker</title>
+<meta name="claude:search" content="A free pregnancy tracker app in English and Tagalog. Set your due date from your last period or a known due date, then see today's pregnancy day, a large illustrated baby for each week, baby size compared with fruits, trimester progress, weekly notes for baby and mother from week 1 to 40, and danger signs. Warm womb-toned mobile app with a Today screen, week-by-week viewer and installable home-screen app.">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Siyam">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender everyday app: calm, warm, polished like a shipped iOS app
+   IDEA a window into the womb: each day you open a softly lit picture of your baby
+   PICTURE a large original painted-style illustration of the baby in warm womb light, growing week by week
+   COLOUR white ground, near-black ink, warm womb amber/peach for pictures, pink icon chips, teal for main buttons
+   TYPE Plus Jakarta Sans 800 titles + 500 text
+   LAYOUT one phone column: Today title + avatar, big picture card, week strip, progress, size, notes, danger signs */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111012);--ink:light-dark(#1b1416,#f6eef1);--mut:light-dark(#6f6468,#b5a9ae);--line:light-dark(#efe7ea,#2a2427);--card:light-dark(#faf6f7,#1c181a);--chip:light-dark(#ffe4ea,#3a1f28);--rose:light-dark(#d23f69,#ef6f93);--teal:light-dark(#00a7bb,#3fd0e0);--onteal:light-dark(#fff,#04262b);--outer:light-dark(#f3eef0,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--outer);color:var(--ink);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;font-weight:800}
+h1{font-size:34px}
+h2{font-size:22px}
+h3{font-size:17px}
+p{margin:0}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.pad{padding:18px 18px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--teal);color:var(--onteal);font-weight:700;font-size:17px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.ic{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px}
+/* onboarding */
+.back{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:10px}
+.brand{font-weight:800;color:var(--rose);font-size:18px}
+.field{display:block;margin-top:20px}
+.field span{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field input{width:100%;min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.panel{border:1.5px solid var(--line);border-radius:20px;margin-top:18px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1.5px solid var(--line)}
+.seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:12px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;color:var(--mut);padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
+.datev{background:var(--card);padding:7px 12px;border-radius:10px;font-weight:700;white-space:nowrap}
+.cal{padding:10px 10px 14px}
+.calh{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px}
+.calh b{font-size:17px}
+.calh .ic{background:transparent;color:var(--rose)}
+.calh .ic:disabled{opacity:.3}
+.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.dow{font-size:12px;font-weight:700;color:var(--mut);padding:6px 0;text-transform:uppercase}
+.day{height:44px;width:44px;max-width:100%;margin:1px auto;border:0;background:transparent;border-radius:50%;font-size:17px;font-weight:600}
+.day:disabled{color:color-mix(in srgb,var(--mut) 40%,transparent);cursor:default}
+.day.tdy{color:var(--rose)}
+.day.on{background:var(--chip);color:var(--rose);font-weight:800}
+/* sheet */
+.scrim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:min(480px,100%);background:var(--bg);border-radius:28px 28px 0 0;padding:26px 22px calc(24px + env(safe-area-inset-bottom,0px));transition:transform .34s cubic-bezier(.2,.8,.2,1);z-index:50;max-height:90%;overflow-y:auto}
+.sheet.open{transform:translate(-50%,0)}
+.sheet .x{position:absolute;right:16px;top:18px;background:var(--card)}
+.res{display:grid;gap:16px;margin:22px 0 26px}
+.res div{display:flex;gap:14px;align-items:center}
+.res i{width:56px;height:56px;border-radius:50%;background:var(--chip);display:grid;place-items:center;flex:none;color:var(--rose)}
+.res i svg{width:26px;height:26px}
+.res p{font-size:17px;color:var(--mut)}
+.res b{color:var(--ink)}
+/* home */
+.today{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 12px}
+.av{width:56px;height:56px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--chip);background:var(--rose) center/cover;color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;padding:0}
+.hero{position:relative;margin:0 14px;border-radius:30px;overflow:hidden;aspect-ratio:4/5;max-height:620px;width:calc(100% - 28px);background:radial-gradient(85% 70% at 50% 56%,#f9dcc8 0,#eeb093 30%,#c97557 62%,#7c3523 100%)}
+.hero::before,.wvin::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 25% at 30% 75%,#ffffff22,transparent),radial-gradient(30% 22% at 80% 20%,#ffd9c41f,transparent)}
+.hero::after{content:"";position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(#3a120a73,transparent);pointer-events:none}
+.hero svg.baby{position:absolute;inset:0;width:100%;height:100%}
+.greet{position:absolute;left:22px;top:20px;z-index:2;color:#fff}
+.greet p{font-size:17px;opacity:.85;font-weight:600}
+.greet h2{font-size:30px}
+.hb{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;gap:10px;z-index:2}
+.pl{min-height:48px;border:0;border-radius:999px;background:#ffffffd9;color:#1b1416;font-weight:800;font-size:17px;padding:0 18px;display:flex;align-items:center;gap:10px;white-space:nowrap;backdrop-filter:blur(6px)}
+.pl svg{width:16px;height:16px}
+.pl i{width:32px;height:32px;border-radius:50%;background:#1b1416;color:#fff;display:grid;place-items:center}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 18px 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;scroll-snap-align:center;width:52px;min-height:64px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);display:grid;place-content:center;gap:0;font-weight:800;font-size:18px;line-height:1.1}
+.strip button small{font-size:11px;font-weight:700;color:var(--mut)}
+.strip button.cur{background:var(--rose);border-color:var(--rose);color:#fff}
+.strip button.cur small{color:#ffffffcc}
+.card{margin:12px 14px 0;background:var(--card);border-radius:24px;padding:18px}
+.bar{height:10px;border-radius:5px;background:var(--line);margin:14px 0 6px;overflow:hidden;display:grid;grid-template-columns:13fr 14fr 13fr;gap:3px}
+.bar i{display:block;height:100%;background:var(--line);filter:brightness(.97)}
+.bar i b{display:block;height:100%;background:var(--rose)}
+.tril{display:grid;grid-template-columns:13fr 14fr 13fr;gap:3px;font-size:12px;color:var(--mut);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{background:var(--bg);border-radius:16px;padding:10px 12px}
+.stats b{display:block;font-size:21px;font-weight:800;white-space:nowrap}
+.stats span{font-size:12px;color:var(--mut);font-weight:700}
+.size{display:flex;gap:16px;align-items:center}
+.size svg{width:88px;height:88px;flex:none}
+.size h3 span{color:var(--rose)}
+.note{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px}
+.note+.note{margin-top:16px;padding-top:16px;border-top:1.5px solid var(--line)}
+.note i{width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--rose)}
+.note i svg{width:24px;height:24px}
+.note p{margin-top:3px;color:var(--mut)}
+.warn{border:2px solid var(--rose);background:var(--bg)}
+.warn h3{color:var(--rose)}
+.warn ul{margin:10px 0 0;padding-left:20px}
+.warn li{margin:4px 0}
+.fine{font-size:13px;color:var(--mut);padding:18px 22px 34px}
+.born{background:var(--chip);font-weight:700}
+/* week viewer */
+#wv{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;background:#000}
+#wv[hidden]{display:none}
+.wvin{position:relative;width:min(480px,100%);height:100%;background:radial-gradient(90% 60% at 50% 46%,#f9dcc8 0,#eeb093 30%,#c97557 62%,#6f2d1d 100%);overflow:hidden;touch-action:pan-y}
+.wvin svg.baby{position:absolute;inset:0;width:100%;height:100%}
+.fl{position:absolute;z-index:2;width:56px;height:56px;border-radius:50%;border:0;background:#ffffffd9;color:#1b1416;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.fl svg{width:24px;height:24px}
+.fl:disabled{opacity:.35}
+.fl.x{right:18px;top:calc(18px + env(safe-area-inset-top,0px));width:44px;height:44px;background:#00000059;color:#fff}
+.fl.up{right:20px;bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.wvb{position:absolute;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
+.wvb .fl{position:static}
+.wvb .pl{min-height:56px;font-size:18px;padding:0 8px 0 22px}
+.wvb .pl i{width:40px;height:40px;background:#fff;color:#1b1416;font-family:Georgia,serif;font-style:normal;font-weight:700;font-size:20px}
+.wvcap{position:absolute;left:22px;top:calc(22px + env(safe-area-inset-top,0px));right:80px;color:#fff;z-index:2}
+.wvcap h2{font-size:28px}
+.wvcap p{opacity:.88;font-weight:600}
+.info .fruit{display:flex;gap:14px;align-items:center;margin:16px 0;background:var(--card);border-radius:18px;padding:12px}
+.info .fruit svg{width:72px;height:72px;flex:none}
+.info h3{margin-top:16px}
+.info p{margin-top:4px}
+.set{display:grid;gap:12px;margin-top:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-weight:700}
+.two button[aria-pressed=true]{border-color:var(--rose);color:var(--rose);background:var(--chip)}
+.how{background:var(--card);border-radius:16px;padding:14px 16px}
+.how ol{margin:6px 0 0;padding-left:20px}
+@media(min-width:520px){.app{border-inline:1px solid var(--line)}}
+.hero svg.baby,.wvin svg.baby{animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-1.2deg)}}
+svg.baby .breathe{transform-box:fill-box;transform-origin:50% 60%;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+svg.baby .kick{transform-box:fill-box;transform-origin:88% 18%;animation:kick 6s ease-in-out infinite}
+@keyframes kick{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-14deg)}82%{transform:rotate(3deg)}88%{transform:rotate(-8deg)}94%{transform:rotate(0)}}
+svg.baby .arm{transform-box:fill-box;transform-origin:85% 12%;animation:arm 9s ease-in-out infinite}
+@keyframes arm{0%,40%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}60%{transform:rotate(-2deg)}70%{transform:rotate(0)}}
+svg.baby .head{transform-box:fill-box;transform-origin:70% 90%;animation:head 11s ease-in-out infinite}
+@keyframes head{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+svg.baby .beat{transform-box:fill-box;transform-origin:center;animation:beat 1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1);opacity:.45}30%{transform:scale(1.5);opacity:.9}}
+svg.baby .cells{transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sheet,.scrim{transition:none}svg.baby,svg.baby *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="ob" class="pad" hidden>
+  <div class="back"><span class="brand">Siyam</span><button class="ic" id="obLang" aria-label="Change language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></button></div>
+  <h1><span data-t="obT"></span></h1>
+  <p class="mut" style="margin-top:8px;font-size:17px" data-t="obS"></p>
+  <label class="field"><span data-t="nameQ"></span><input id="obName" autocomplete="given-name" maxlength="30"></label>
+  <div class="panel">
+    <div class="row"><span data-t="based"></span><div class="seg"><button id="mLmp" data-t="mLmp"></button><button id="mEdd" data-t="mEdd"></button></div></div>
+    <div class="row"><span data-t="date"></span><span class="datev" id="selTxt"></span></div>
+    <div class="cal">
+      <div class="calh"><b id="calM"></b><span style="display:flex"><button class="ic" id="calP" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="calN" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+      <div class="g7" id="dows"></div>
+      <div class="g7" id="days"></div>
+    </div>
+  </div>
+  <p class="mut small" style="margin:14px 2px 0" data-t="obF"></p>
+  <button class="btn" id="obGo" style="margin-top:18px" data-t="cont"></button>
+</section>
+
+<section id="home" hidden>
+  <div class="today"><h1 data-t="today"></h1><button class="av" id="av" aria-label="Profile and settings"></button></div>
+  <div class="hero" id="hero">
+    <div id="hPic"></div>
+    <div class="greet"><p id="hGreet"></p><h2 id="hName"></h2></div>
+    <div class="hb"><button class="pl" id="hDay"></button><button class="pl" id="hOpen"><span data-t="open"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button></div>
+  </div>
+  <div class="strip" id="strip" aria-label="Weeks"></div>
+  <div id="hBorn"></div>
+  <div class="card"><h3 id="hTri"></h3><div class="bar" id="hBar"><i><b></b></i><i><b></b></i><i><b></b></i></div><div class="tril"><span>1</span><span>2</span><span>3</span></div><div class="stats" id="hStats"></div></div>
+  <div class="card size" id="hSize"></div>
+  <div class="card" id="hNotes"></div>
+  <div class="card warn"><h3 data-t="dsT"></h3><p style="margin-top:6px" data-t="dsS"></p><ul id="dsL"></ul></div>
+  <p class="fine" data-t="disc"></p>
+</section>
+
+<div id="wv" hidden><div class="wvin" id="wvin">
+  <div id="wvPic"></div>
+  <div class="wvcap"><h2 id="wvT"></h2><p id="wvS"></p></div>
+  <button class="fl x" id="wvX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="fl up" id="wvU" aria-label="Week details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button>
+  <div class="wvb">
+    <button class="fl" id="wvP" aria-label="Previous week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+    <button class="pl" id="wvI"><span id="wvL"></span><i>i</i></button>
+    <button class="fl" id="wvN" aria-label="Next week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+  </div>
+</div></div>
+
+<input type="file" id="photo" accept="image/*" hidden>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><button class="ic x" id="shX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="shB"></div></div>
+</div>
+
+<script>
+{
+const T={en:{
+today:"Today",obT:"Set your due date",obS:"Select how you want to estimate your due date. You can change it any time.",nameQ:"What should we call you? (optional)",based:"Based on",mLmp:"Last period",mEdd:"Due date",date:"Date",
+obF:"Your due date is 280 days (40 weeks) after the first day of your last period. A date from an early ultrasound is more accurate if you have one.",cont:"Continue",
+cong:"Congratulations!",wya:"Where you are",
+r1:d=>`Your estimated due date is <b>${d}</b>.`,r2:(w,d)=>`This means you're <b>${w} ${w===1?"week":"weeks"}</b> and <b>${d} ${d===1?"day":"days"}</b> pregnant.`,r3:(w,d)=>`This means you have <b>${w} ${w===1?"week":"weeks"}</b> and <b>${d} ${d===1?"day":"days"}</b> to go.`,
+setW:w=>`Set ${w} ${w===1?"week":"weeks"}`,edit:"Edit due date",open:"Open",dayN:n=>`Day ${n}`,
+greet:h=>h<12?"Good morning,":h<18?"Good afternoon,":"Good evening,",mama:"Mama",
+tri:n=>["First","Second","Third"][n]+" trimester",wkOf:(w,d)=>`Week ${w}, day ${d}`,
+left:"days to go",wLeft:"weeks to go",done:"done",size:f=>`About the size of <span>${f}</span>`,tiny:"Too small to compare yet",
+sizeN:"Approximate; every baby is different. Crown to rump until week 19, head to heel from week 20.",
+baby:"Your baby this week",mom:"You this week",
+dsT:"Danger signs",dsS:"Go to your doctor, midwife or hospital right away if you have:",
+ds:["Bleeding from the vagina","Severe headache or blurred vision","Sudden swelling of the face or hands","Fever","Severe belly pain","Fluid leaking from the vagina","Fits or convulsions","Difficulty breathing","Baby moving less than usual (from week 28)"],
+disc:"General information only, not medical advice. Always follow your doctor or midwife. Your data stays on this device.",
+wl:w=>`${w} ${w===1?"week":"weeks"}`,wsh:"wk",
+born:"You're past 40 weeks. If your baby has arrived, congratulations! A newborn tracker is coming in the next version.",
+settings:"Profile and settings",name:"Your name",photo:"Change photo",rmPhoto:"Remove photo",lang:"Language",rst:"Delete my data",rst2:"Sure? Tap again to delete",
+inst:"Install on iPhone",instS:["Open the app's link in Safari.","Tap the Share button.","Choose Add to Home Screen, then Add."],saved:"Saved only on this device; no account needed.",
+len:"Length",wt:"Weight"},
+tl:{
+today:"Ngayon",obT:"Itakda ang due date mo",obS:"Piliin kung paano tatantiyahin ang due date. Puwede mo itong palitan kahit kailan.",nameQ:"Ano ang itatawag namin sa'yo? (optional)",based:"Batay sa",mLmp:"Huling regla",mEdd:"Due date",date:"Petsa",
+obF:"Ang due date ay 280 araw (40 linggo) mula sa unang araw ng huling regla. Mas tumpak ang petsa mula sa maagang ultrasound kung mayroon ka.",cont:"Magpatuloy",
+cong:"Congratulations!",wya:"Nasaan ka na",
+r1:d=>`Ang tantiyang due date mo ay <b>${d}</b>.`,r2:(w,d)=>`Ibig sabihin, <b>${w} linggo</b> at <b>${d} araw</b> ka nang buntis.`,r3:(w,d)=>`May <b>${w} linggo</b> at <b>${d} araw</b> ka pa.`,
+setW:w=>`Itakda: ${w} linggo`,edit:"Palitan ang due date",open:"Buksan",dayN:n=>`Araw ${n}`,
+greet:h=>h<12?"Magandang umaga,":h<18?"Magandang hapon,":"Magandang gabi,",mama:"Mommy",
+tri:n=>["Unang","Ikalawang","Ikatlong"][n]+" trimester",wkOf:(w,d)=>`Linggo ${w}, araw ${d}`,
+left:"araw pa",wLeft:"linggo pa",done:"tapos na",size:f=>`Kasinlaki ng <span>${f}</span>`,tiny:"Napakaliit pa para ikumpara",
+sizeN:"Tantiya lang; iba-iba ang bawat baby. Ulo hanggang puwit hanggang week 19, ulo hanggang sakong mula week 20.",
+baby:"Si baby ngayong linggo",mom:"Ikaw ngayong linggo",
+dsT:"Mga danger sign",dsS:"Pumunta agad sa doktor, midwife o ospital kung may:",
+ds:["Pagdurugo mula sa ari","Matinding sakit ng ulo o paglabo ng paningin","Biglang pamamanas ng mukha o kamay","Lagnat","Matinding sakit ng tiyan","Pagtagas ng tubig mula sa ari","Kombulsyon o pangingisay","Hirap huminga","Paghina o pagkawala ng galaw ni baby (mula week 28)"],
+disc:"Pangkalahatang impormasyon lang, hindi medical advice. Laging sundin ang iyong doktor o midwife. Nasa device mo lang ang data mo.",
+wl:w=>`${w} linggo`,wsh:"lgo",
+born:"Lampas 40 linggo na. Kung nanganak ka na, congratulations! Darating ang newborn tracker sa susunod na version.",
+settings:"Profile at settings",name:"Pangalan mo",photo:"Palitan ang photo",rmPhoto:"Alisin ang photo",lang:"Wika",rst:"Burahin ang data",rst2:"Sigurado? Pindutin ulit para burahin",
+inst:"I-install sa iPhone",instS:["Buksan ang link ng app sa Safari.","Pindutin ang Share button.","Piliin ang Add to Home Screen, tapos Add."],saved:"Naka-save lang sa device na ito; walang account na kailangan.",
+len:"Haba",wt:"Timbang"}};
+
+// [fruit EN, fruit TL, colour, shape, length, weight, baby EN, baby TL, mom EN, mom TL]
+const W=[null,
+["","","#f4b4c4","x","","","Week 1 is your period. Pregnancy is counted from its first day, so there is no baby yet.","Ang week 1 ay ang iyong regla. Binibilang ang pagbubuntis mula sa unang araw nito, kaya wala pang baby.","A good time to start folic acid (400 mcg a day) if you haven't yet.","Magandang simulan na ang folic acid (400 mcg araw-araw) kung hindi pa."],
+["","","#f4b4c4","x","","","Your body gets ready to release an egg. Ovulation usually happens near the end of this week.","Naghahanda ang katawan mong maglabas ng egg cell. Kadalasang nag-o-ovulate sa dulo ng linggong ito.","The lining of the uterus thickens to get ready.","Kumakapal ang lining ng matris bilang paghahanda."],
+["","","#f4b4c4","x","","","Fertilization! The new cell divides quickly into a ball of cells (blastocyst) on its way to the uterus.","Fertilization! Mabilis na naghahati ang bagong cell at nagiging bola ng mga cell (blastocyst) papunta sa matris.","You probably won't feel any different yet.","Malamang wala ka pang mararamdamang kakaiba."],
+["a mustard seed","butil ng mustasa","#c9a227","s","≈ 1 mm","","The blastocyst implants in the wall of the uterus. The placenta and amniotic sac begin to form.","Kumakapit ang blastocyst sa pader ng matris. Nagsisimulang mabuo ang inunan (placenta) at amniotic sac.","Your period is late; a home pregnancy test may now turn positive.","Delayed na ang regla; maaaring mag-positive na ang pregnancy test."],
+["a sesame seed","buto ng linga","#e2cc95","s","≈ 2 mm","","The neural tube, which becomes the brain and spinal cord, starts forming. The heart begins to develop.","Nabubuo ang neural tube na magiging utak at spinal cord. Nagsisimula ring mabuo ang puso.","Tiredness, tender breasts and needing to pee often are common.","Karaniwan ang pagod, pananakit ng dibdib at madalas na pag-ihi."],
+["a mung bean","butil ng munggo","#5f9b3c","s","≈ 5 mm","","Heart activity can often be seen on ultrasound. Small buds for arms and legs appear.","Madalas nang makita ang tibok ng puso sa ultrasound. Lumalabas ang maliliit na usbong ng braso at binti.","Nausea (morning sickness, at any time of day) often starts.","Kadalasang nagsisimula ang pagduduwal o paglilihi, kahit anong oras ng araw."],
+["a peanut","mani","#d4a46a","o","≈ 1 cm","< 1 g","The brain grows fast. The face starts to form, and tiny hand and foot paddles appear.","Mabilis lumaki ang utak. Nagsisimulang mabuo ang mukha, at may maliliit nang kamay at paa.","A good time for your first prenatal check-up if you haven't had one.","Magandang magpa-unang prenatal check-up kung hindi pa."],
+["a chickpea","garbanzos","#e2c07e","r","≈ 1.6 cm","≈ 1 g","Fingers and toes begin to separate. The baby makes small movements you can't feel yet.","Nagsisimulang maghiwalay ang mga daliri. Gumagalaw na nang bahagya si baby, pero hindi mo pa ito ramdam.","Your uterus is growing even if you don't show yet.","Lumalaki ang matris mo kahit hindi pa halata ang tiyan."],
+["a grape","ubas","#7b3f8c","o","≈ 2.3 cm","≈ 2 g","All the main organs have started forming. The tail-like end is gone and tiny ears are taking shape.","Nagsisimula nang mabuo ang lahat ng pangunahing organ. Wala na ang parang buntot at nabubuo ang maliliit na tainga.","Mood swings and food cravings or dislikes are common.","Karaniwan ang pabago-bagong mood at paglilihi o pag-ayaw sa ilang pagkain."],
+["a calamansi","calamansi","#7fb43a","r","≈ 3.1 cm","≈ 4 g","Now officially called a fetus. Bones begin to harden and tiny nails start to grow.","Opisyal nang tinatawag na fetus. Nagsisimulang tumigas ang mga buto at tumutubo ang maliliit na kuko.","Your blood volume is rising, so veins may look more visible.","Dumarami ang dugo sa katawan mo, kaya maaaring mas halata ang mga ugat."],
+["a lanzones","lansones","#e3c27a","r","≈ 4.1 cm","≈ 7 g","Hands can open and close. Hair follicles and tooth buds are forming.","Kaya nang ibuka at isara ang mga kamay. Nabubuo ang mga hair follicle at usbong ng ngipin.","For some, nausea starts to ease around now.","Para sa ilan, unti-unti nang gumagaan ang pagduduwal."],
+["a lime","dayap","#6aa83a","o","≈ 5.4 cm","≈ 14 g","Reflexes develop; the baby may suck and curl its fingers. The kidneys start making urine.","Nagkakaroon na ng reflexes; maaaring sumipsip at magkuyom ng daliri. Nagsisimulang gumawa ng ihi ang kidneys.","Ask your doctor about first-trimester screening if it's available.","Itanong sa doktor ang first-trimester screening kung available."],
+["a chico","chico","#a0703f","o","≈ 7.4 cm","≈ 23 g","Vocal cords form and the intestines settle into the belly. Fingerprints are developing.","Nabubuo ang vocal cords at pumupuwesto na sa tiyan ang bituka. Nabubuo rin ang fingerprints.","Last week of the first trimester. Energy often comes back.","Huling linggo ng first trimester. Kadalasang bumabalik ang lakas."],
+["a dalandan","dalandan","#8fb23a","r","≈ 8.7 cm","≈ 43 g","The baby can squint and frown. Fine hair called lanugo begins to grow.","Kaya nang magkunot-noo at sumimangot ni baby. Tumutubo ang pinong buhok na tinatawag na lanugo.","Welcome to the second trimester!","Welcome sa second trimester!"],
+["an apple","mansanas","#d8343c","r","≈ 10 cm","≈ 70 g","Legs are now longer than arms. The baby can sense light through closed eyelids.","Mas mahaba na ang binti kaysa sa braso. Nakakaramdam na ng liwanag kahit nakapikit.","A stuffy nose or bleeding gums are common; keep brushing and see a dentist if needed.","Karaniwan ang baradong ilong o dumudugong gilagid; ituloy ang pagsisipilyo at magpatingin sa dentista kung kailangan."],
+["an avocado","abokado","#3f6b2a","p","≈ 11.6 cm","≈ 100 g","The eyes move slowly and the heart pumps a lot of blood each day. Facial muscles are working.","Dahan-dahang gumagalaw ang mga mata at malakas nang magbomba ng dugo ang puso. Gumagana na ang mga muscle ng mukha.","Some feel the first flutters (quickening) between weeks 16 and 22.","May nakakaramdam na ng unang pitik ni baby (quickening) mula week 16 hanggang 22."],
+["a pear","peras","#c9cf4a","p","≈ 13 cm","≈ 140 g","Fat starts to form under the skin. The umbilical cord grows thicker and stronger.","Nagsisimulang magkaroon ng taba sa ilalim ng balat. Kumakapal at lumalakas ang pusod (umbilical cord).","Your appetite may grow. Aim for balanced meals.","Maaaring lumakas ang gana. Piliin ang balanseng pagkain."],
+["a sweet potato","kamote","#a8506a","o","≈ 14 cm","≈ 190 g","The ears are in place and the baby may start to hear sounds. Nerves are getting a protective coating (myelin).","Nasa puwesto na ang mga tainga at maaaring makarinig na si baby. Nababalot na ng proteksyon (myelin) ang mga nerve.","An anatomy ultrasound is usually done between weeks 18 and 22.","Karaniwang ginagawa ang anatomy (congenital anomaly) ultrasound sa week 18 hanggang 22."],
+["a mango","mangga","#f2b632","o","≈ 15 cm","≈ 240 g","A creamy protective coating called vernix covers the skin. The senses are developing fast.","Nababalot ang balat ng malapot na proteksyon na tinatawag na vernix. Mabilis na nabubuo ang mga pandama.","Sharp pain at the sides of the belly (round ligament pain) is common.","Karaniwan ang matalim na kirot sa gilid ng tiyan (round ligament pain)."],
+["a banana","saging","#f3d23c","l","≈ 25.6 cm","≈ 300 g","Halfway there! Length is now measured head to heel. The baby swallows and makes meconium (first stool).","Kalahati na! Sinusukat na ngayon mula ulo hanggang sakong. Lumulunok si baby at gumagawa ng meconium (unang dumi).","The top of your uterus is around your belly button.","Nasa bandang pusod na ang tuktok ng matris mo."],
+["a carrot","karot","#ef7d22","l","≈ 26.7 cm","≈ 360 g","Movements are stronger and more coordinated. Taste buds are forming.","Mas malakas at mas maayos na ang galaw. Nabubuo ang taste buds.","Kicks are becoming easier to feel.","Mas madali nang maramdaman ang mga sipa."],
+["a papaya","papaya","#f29a3a","o","≈ 27.8 cm","≈ 430 g","Eyebrows and eyelids are formed. The baby can feel touch and grip.","Buo na ang kilay at talukap ng mata. Nakakaramdam na ng hawak at kayang humawak.","Stretch marks may appear; they're common and often fade after birth.","Maaaring lumitaw ang stretch marks; karaniwan ito at kadalasang kumukupas pagkapanganak."],
+["a pomelo","suha","#c8d25a","r","≈ 28.9 cm","≈ 500 g","The skin is still thin and see-through. The lungs are growing the branches they'll need to breathe.","Manipis at naaaninag pa ang balat. Nabubuo pa ang mga sanga ng baga para sa paghinga.","Mild swelling of the feet and ankles is common.","Karaniwan ang bahagyang pamamanas ng paa at bukong-bukong."],
+["an ear of corn","mais","#f2cc3c","l","≈ 30 cm","≈ 600 g","The lungs begin making surfactant, which helps them open after birth.","Nagsisimulang gumawa ang baga ng surfactant na tutulong sa paghinga pagkapanganak.","A glucose test for gestational diabetes is usually done between weeks 24 and 28.","Karaniwang ginagawa ang glucose test (OGTT) para sa gestational diabetes sa week 24 hanggang 28."],
+["a cauliflower","cauliflower","#ece2c6","r","≈ 34.6 cm","≈ 660 g","The baby is adding fat and the skin is smoothing out. Hair is growing and gaining colour.","Nadadagdagan ng taba si baby at kumikinis ang balat. Humahaba at nagkakakulay ang buhok.","Heartburn and constipation are common; small, frequent meals help.","Karaniwan ang heartburn at hirap dumumi; makakatulong ang maliliit pero madalas na kain."],
+["a head of lettuce","litsugas","#8cc04a","r","≈ 35.6 cm","≈ 760 g","The eyes begin to open. The baby reacts to sounds and may startle at loud noises.","Nagsisimulang dumilat ang mga mata. Tumutugon na sa tunog at maaaring magulat sa malakas na ingay.","Talk or sing to your baby; your voice is becoming familiar.","Kausapin o kantahan si baby; nagiging pamilyar na sa kanya ang boses mo."],
+["a head of broccoli","brokoli","#3f8a3a","r","≈ 36.6 cm","≈ 875 g","The brain is very active and the baby has regular sleep and wake times.","Napakaaktibo ng utak at may oras na ng tulog at gising si baby.","Last week of the second trimester.","Huling linggo ng second trimester."],
+["an eggplant","talong","#6a2f7a","l","≈ 37.6 cm","≈ 1 kg","The eyes open and close and may sense light. Many babies turn head-down in the coming weeks.","Kaya nang dumilat at pumikit at nakakaramdam ng liwanag. Maraming baby ang pumupuwesto nang pababa ang ulo sa mga susunod na linggo.","Third trimester! Start paying attention to your baby's usual daily movements.","Third trimester na! Simulang bantayan ang karaniwang galaw ni baby araw-araw."],
+["a bitter gourd","ampalaya","#5a9a3a","l","≈ 38.6 cm","≈ 1.2 kg","Muscles and lungs keep maturing. The head grows to make room for the brain.","Patuloy na nagiging buo ang muscles at baga. Lumalaki ang ulo para sa lumalaking utak.","Back pain and leg cramps are common; gentle stretching helps.","Karaniwan ang sakit ng likod at pulikat; makakatulong ang dahan-dahang pag-stretch."],
+["a cabbage","repolyo","#a6cf6a","r","≈ 39.9 cm","≈ 1.3 kg","Lanugo starts to fall off. Bone marrow now makes red blood cells.","Nagsisimulang malagas ang lanugo. Ang bone marrow na ang gumagawa ng red blood cells.","Shortness of breath is common as the uterus presses upward.","Karaniwan ang hingal dahil tinutulak ng matris pataas ang baga."],
+["a coconut","niyog","#7a5232","r","≈ 41.1 cm","≈ 1.5 kg","The baby can turn its head and is getting plumper.","Kaya nang ibaling ang ulo at mas tumataba na si baby.","Practice contractions (Braxton Hicks) may come and go.","Maaaring dumating at mawala ang practice contractions (Braxton Hicks)."],
+["a jicama","singkamas","#d9c39a","r","≈ 42.4 cm","≈ 1.7 kg","Fingernails and toenails are in. The baby practises breathing movements.","Kumpleto na ang mga kuko. Nag-eensayo na ng paghinga si baby.","Check-ups usually become more frequent from now.","Kadalasang mas dumadalas na ang prenatal check-up mula ngayon."],
+["a pineapple","pinya","#e9b23a","o","≈ 43.7 cm","≈ 1.9 kg","Bones are hardening, except the skull, which stays soft for birth.","Tumitigas na ang mga buto, maliban sa bungo na nananatiling malambot para sa panganganak.","Sleep can be harder; try lying on your left side with pillows.","Maaaring mahirapang matulog; subukang humiga sa kaliwa gamit ang mga unan."],
+["a cantaloupe","melon","#e3b86a","r","≈ 45 cm","≈ 2.1 kg","The nervous system and lungs keep maturing.","Patuloy na nabubuo ang nervous system at baga.","A good time to pack your hospital bag and plan the birth.","Magandang ihanda na ang hospital bag at birth plan."],
+["a honeydew melon","honeydew","#cfe0a0","r","≈ 46.2 cm","≈ 2.4 kg","The kidneys are fully developed and the liver can process some waste.","Buo na ang kidneys at kaya na ng atay na magproseso ng ilang dumi.","Needing to pee often comes back as the baby moves lower.","Bumabalik ang madalas na pag-ihi habang bumababa si baby."],
+["a bottle gourd","upo","#9cc45a","l","≈ 47.4 cm","≈ 2.6 kg","The baby gains about 30 grams a day and may drop lower into the pelvis.","Nadadagdagan ng mga 30 gramo bawat araw si baby at maaaring bumaba na sa balakang.","Check-ups are often weekly from now.","Kadalasang lingguhan na ang check-up mula ngayon."],
+["a winter melon","kundol","#7fa86a","o","≈ 48.6 cm","≈ 2.9 kg","Early term. The baby practises sucking, gripping and blinking.","Early term na. Nag-eensayo si baby ng pagsipsip, paghawak at pagkurap.","Know the signs of labour: regular contractions, your water breaking, or mucus with a little blood.","Alamin ang senyales ng labor: regular na contractions, pumutok na panubigan, o mucus na may bahid ng dugo."],
+["a squash","kalabasa","#e08a2a","r","≈ 49.8 cm","≈ 3.1 kg","The organs are ready for life outside. Most of the lanugo is gone.","Handa na ang mga organ para sa buhay sa labas. Halos wala na ang lanugo.","Rest when you can and keep your bag by the door.","Magpahinga kung kaya at ilagay ang bag malapit sa pinto."],
+["a small watermelon","maliit na pakwan","#3f8a3a","o","≈ 50.7 cm","≈ 3.3 kg","Full term. The baby has a layer of fat to keep warm after birth.","Full term na. May sapat nang taba si baby para manatiling mainit pagkapanganak.","Every baby comes in their own time.","May sariling oras ang bawat baby."],
+["a watermelon","pakwan","#2f7a32","o","≈ 51.2 cm","≈ 3.5 kg","Your due date! Few babies arrive on the exact day; any time from 37 to 42 weeks is normal.","Due date mo na! Kaunti lang ang ipinapanganak sa mismong due date; normal ang anumang araw mula 37 hanggang 42 linggo.","If you go past 40 weeks, your doctor or midwife will check on you and the baby more closely.","Kung lumampas sa 40 linggo, mas babantayan kayo ng iyong doktor o midwife."]];
+
+const KEY="siyam.v2";
+let S={lang:"en",lmp:null,name:"",photo:""};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s);else{const o=JSON.parse(localStorage.getItem("siyam.v1")||"null");if(o&&o.lmp)S.lmp=o.lmp}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const t=k=>T[S.lang][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+const k2s=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const s2d=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const loc=()=>S.lang==="tl"?"fil-PH":"en-US";
+const fmt=d=>{try{return d.toLocaleDateString(loc(),{month:"long",day:"numeric",year:"numeric"})}catch(e){return k2s(d)}};
+const calc=lmp=>{const days=diff(lmp,today()),g=Math.max(0,280-days);return{days,w:Math.floor(days/7),d:((days%7)+7)%7,edd:addD(lmp,280),toGo:g,gw:Math.floor(g/7),gd:g%7}};
+const wkOf=w=>Math.min(40,Math.max(1,w));
+const triOf=w=>w<=13?0:w<=27?1:2;
+
+const sh=(h,f)=>{const n=parseInt(h.slice(1),16);const c=[n>>16,n>>8&255,n&255].map(v=>Math.round(f<0?v*(1+f):v+(255-v)*f));return"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")};
+let gid=0;
+
+function fruitSVG(w){
+  const f=W[w],id="f"+(gid++),c=f[2],k=f[3];
+  const g=`<defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${sh(c,.35)}"/><stop offset="1" stop-color="${sh(c,-.22)}"/></radialGradient></defs><ellipse cx="60" cy="106" rx="34" ry="6" fill="#0000001f"/>`;
+  const leaf=`<path d="M60 26c2-8 10-12 18-11-2 8-9 12-18 11z" fill="#4f8f34"/><path d="M60 30v-8" stroke="#6b4a2a" stroke-width="3" stroke-linecap="round"/>`;
+  const hi=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity=".35"/>`;
+  let b="";
+  if(k==="x")b=`<circle cx="60" cy="64" r="30" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="4 6"/><circle cx="60" cy="64" r="5" fill="${c}"/>`;
+  else if(k==="s")b=`<circle cx="60" cy="64" r="36" fill="${sh(c,.75)}"/><ellipse cx="60" cy="66" rx="${w<6?7:10}" ry="${w<6?5:7}" fill="url(#${id})"/>`;
+  else if(k==="r")b=`<circle cx="60" cy="66" r="38" fill="url(#${id})"/>${hi(46,50,10,7)}`+(w<24||w===38?leaf:"");
+  else if(k==="o")b=`<ellipse cx="60" cy="66" rx="30" ry="40" fill="url(#${id})"/>${hi(48,48,8,12)}`+(w>12&&w!==33?leaf:"")+(w===33?`<path d="M50 28l10-16 10 16M44 30l-6-12 14 8M76 30l6-12-14 8" fill="#4f8f34"/>`:"");
+  else if(k==="l")b=`<g transform="rotate(-28 60 64)"><ellipse cx="60" cy="64" rx="50" ry="${w===20||w===28?17:14}" fill="url(#${id})"/>${hi(48,58,22,4)}<path d="M108 64h8" stroke="#4f8f34" stroke-width="6" stroke-linecap="round"/></g>`;
+  else if(k==="p")b=`<path d="M60 22c12 0 14 18 22 30 10 14 12 30 2 42-12 14-36 14-48 0-10-12-8-28 2-42 8-12 10-30 22-30z" fill="url(#${id})"/>${hi(50,52,7,12)}`;
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">${g}${b}</svg>`;
+}
+
+// original painted-style baby illustration, grows with the week
+function babySVG(w,tall){
+  const id="b"+(gid++),sk=`url(#${id}s)`,VH=tall?560:500;
+  const defs=`<defs>
+<radialGradient id="${id}s" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ffe3d2"/><stop offset=".45" stop-color="#f4b096"/><stop offset="1" stop-color="#c66a50"/></radialGradient>
+<radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3ea" stop-opacity=".7"/><stop offset="1" stop-color="#fff3ea" stop-opacity="0"/></radialGradient>
+<filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".9"/></filter>
+<filter id="${id}h" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter></defs>`;
+  let fig="";
+  if(w<=3){
+    const n=w<3?1:8;let c="";
+    for(let i=0;i<n;i++){const a=i*(Math.PI*2/(n-1||1)),r=n>1&&i?24:0;c+=`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="${n>1?17:30}" fill="${sk}" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`}
+    fig=`<g transform="translate(200 ${VH/2})"><circle r="120" fill="url(#${id}g)"/><circle r="${n>1?60:50}" fill="#fff" opacity=".35"/><g class="cells">${c}</g></g>`;
+  }else if(w<=9){
+    const s=.36+.34*(w-4)/5;
+    fig=`<g transform="translate(200 ${VH/2}) scale(${s.toFixed(3)}) translate(-200 -240)"><g class="breathe">
+<circle cx="200" cy="240" r="210" fill="url(#${id}g)"/>
+<path d="M190 100C270 95 318 160 312 245C306 330 250 380 200 372C168 367 150 345 162 322C200 318 238 290 240 245C242 205 215 185 190 188Z" fill="${sk}" opacity=".95"/>
+<circle cx="170" cy="168" r="${70+w*2}" fill="${sk}"/>
+<ellipse cx="258" cy="262" rx="${8+w*2}" ry="${6+w}" fill="${sk}" transform="rotate(30 258 262)"/>
+<ellipse cx="238" cy="330" rx="${8+w*2}" ry="${6+w}" fill="${sk}" transform="rotate(-20 238 330)"/>
+<circle cx="132" cy="166" r="${w<6?4:9}" fill="#5a2a20" opacity="${w<6?.3:.75}"/>
+<circle class="beat" cx="222" cy="230" r="10" fill="#d9493c" style="${w<5?"display:none":""}"/>
+<ellipse cx="150" cy="120" rx="34" ry="16" fill="#fff" opacity=".35" transform="rotate(-25 150 120)"/>
+<path d="M170 360C150 400 120 420 60 430" fill="none" stroke="#eaa38c" stroke-width="12" stroke-linecap="round" opacity="${w<6?0:.8}"/></g></g>`;
+  }else{
+    const s=.5+.5*Math.pow((w-10)/30,.9),hair=w>=26?.5:w>=20?.25:0,fat=w>=28?1.06:1;
+    fig=`<g transform="translate(200 ${VH/2+10}) scale(${s.toFixed(3)}) translate(-195 -255)">
+<circle cx="190" cy="250" r="230" fill="url(#${id}g)" opacity=".7"/>
+<g>
+<path d="M170 352C120 386 76 360 44 404C24 432 14 460 -40 480" fill="none" stroke="#e8a48e" stroke-width="15" stroke-linecap="round"/>
+<path d="M170 352C120 386 76 360 44 404C24 432 14 460 -40 480" fill="none" stroke="#b9604b" stroke-width="4" stroke-dasharray="9 13" opacity=".6"/>
+<g class="breathe"><path d="M205 222C278 208 ${332*fat} 255 ${334*fat} 325C336 394 286 430 222 422C170 416 140 382 142 334C144 290 165 236 205 222Z" fill="${sk}"/></g>
+<g class="kick"><path d="M300 378C292 420 232 432 180 408C140 389 130 354 158 342C190 332 252 350 300 378Z" fill="${sk}"/>
+<path d="M158 360C148 408 172 440 214 446" fill="none" stroke="${sk}" stroke-width="40" stroke-linecap="round"/>
+<ellipse cx="226" cy="446" rx="28" ry="15" fill="${sk}" transform="rotate(8 226 446)"/>
+<path d="M248 440q4 8 0 14M238 442q4 8 0 13" stroke="#c4705a" stroke-width="2" fill="none" opacity=".5"/></g>
+<g class="head"><path d="M178 58C245 56 285 108 280 168C275 222 236 250 188 250C160 250 138 242 122 230C110 221 102 210 99 200C93 197 90 191 93 186C88 182 87 176 91 172C84 168 80 160 86 154C86 140 88 128 92 118C100 82 132 60 178 58Z" fill="${sk}"/>
+<path d="M112 96C135 64 200 52 252 88" fill="none" stroke="#7a3d2a" stroke-width="20" stroke-linecap="round" opacity="${hair*.45}"/>
+<ellipse cx="138" cy="176" rx="22" ry="13" fill="#ff8e78" opacity=".32"/>
+<path d="M206 146C226 138 238 160 230 178C225 190 210 192 205 183" fill="#e99c84" stroke="#c4705a" stroke-width="4" stroke-linecap="round"/>
+<path d="M112 138C121 146 134 146 142 139" fill="none" stroke="#7d3e30" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M116 144l-3 5M124 147l-1 5M133 146l1 5" stroke="#7d3e30" stroke-width="1.8" stroke-linecap="round" opacity="${w>=22?.7:0}"/>
+<path d="M108 120C122 113 138 114 148 120" fill="none" stroke="#c98068" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path d="M95 187C100 190 106 189 111 186" fill="none" stroke="#a5503f" stroke-width="2.6" stroke-linecap="round"/></g>
+<g class="arm"><path d="M226 262C216 298 206 320 190 334" fill="none" stroke="${sk}" stroke-width="34" stroke-linecap="round"/>
+<path d="M192 334C160 322 136 284 126 248" fill="none" stroke="${sk}" stroke-width="28" stroke-linecap="round"/>
+<path d="M140 246C138 228 118 220 104 230C94 238 98 254 112 256C126 258 140 256 140 246Z" fill="${sk}"/>
+<path d="M104 236q-6 6 0 12M111 230q-7 8 0 15" stroke="#c4705a" stroke-width="2" fill="none" opacity=".55"/></g>
+</g>
+<ellipse cx="150" cy="96" rx="48" ry="22" fill="#fff" opacity=".3" transform="rotate(-22 150 96)" filter="url(#${id}h)"/>
+<ellipse cx="280" cy="290" rx="30" ry="60" fill="#fff" opacity=".14" filter="url(#${id}h)"/></g>`;
+  }
+  return `<svg class="baby" viewBox="0 0 400 ${VH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${defs}${fig}</svg>`;
+}
+
+const ICON={cal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+bump:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="5" r="2.5"/><path d="M9 21v-6c-2-1-2-5 0-6h3c4 0 6 3 6 6s-3 4-6 4"/></svg>`,
+clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+heart:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>`};
+const rows=(r)=>`<div class="res">
+<div><i>${ICON.cal}</i><p>${t("r1")(fmt(r.edd))}</p></div>
+<div><i>${ICON.bump}</i><p>${t("r2")(Math.max(0,r.w),r.d)}</p></div>
+<div><i>${ICON.clock}</i><p>${t("r3")(r.gw,r.gd)}</p></div></div>`;
+
+// ---------- onboarding ----------
+let mode="lmp",sel=null,cy,cm;
+const range=()=>{const n=today();return mode==="lmp"?[addD(n,-293),n]:[addD(n,-13),addD(n,280)]};
+const lmpFromSel=()=>mode==="lmp"?sel:addD(sel,-280);
+function renderOb(){
+  $("mLmp").setAttribute("aria-pressed",mode==="lmp");$("mEdd").setAttribute("aria-pressed",mode==="edd");
+  $("selTxt").textContent=fmt(sel);
+  const first=new Date(cy,cm,1);
+  try{$("calM").textContent=first.toLocaleDateString(loc(),{month:"long",year:"numeric"})}catch(e){$("calM").textContent=cy+"-"+(cm+1)}
+  let dw="";for(let i=0;i<7;i++){let s;try{s=new Date(2024,8,1+i).toLocaleDateString(loc(),{weekday:"short"})}catch(e){s="SMTWTFS"[i]}dw+=`<div class="dow">${esc(s)}</div>`}
+  $("dows").innerHTML=dw;
+  const [lo,hi]=range(),n=today(),dim=new Date(cy,cm+1,0).getDate();let h="";
+  for(let i=0;i<first.getDay();i++)h+="<span></span>";
+  for(let d=1;d<=dim;d++){const dt=new Date(cy,cm,d),off=diff(lo,dt)<0||diff(dt,hi)<0;
+    h+=`<button class="day${diff(dt,sel)===0?" on":""}${diff(dt,n)===0?" tdy":""}" data-d="${d}"${off?" disabled":""}>${d}</button>`}
+  $("days").innerHTML=h;
+  $("calP").disabled=new Date(cy,cm,0)<lo;$("calN").disabled=new Date(cy,cm+1,1)>hi;
+}
+function startOb(){
+  mode="lmp";sel=S.lmp?s2d(S.lmp):addD(today(),-63);cy=sel.getFullYear();cm=sel.getMonth();
+  $("obName").value=S.name||"";show("ob");renderOb();scrollTo(0,0);
+}
+function clampSel(){const [lo,hi]=range();if(sel<lo)sel=lo;if(sel>hi)sel=hi;cy=sel.getFullYear();cm=sel.getMonth();renderOb()}
+$("mLmp").onclick=()=>{if(mode!=="lmp"){sel=addD(sel,-280);mode="lmp";clampSel()}};
+$("mEdd").onclick=()=>{if(mode!=="edd"){sel=addD(sel,280);mode="edd";clampSel()}};
+$("calP").onclick=()=>{cm--;if(cm<0){cm=11;cy--}renderOb()};
+$("calN").onclick=()=>{cm++;if(cm>11){cm=0;cy++}renderOb()};
+$("days").onclick=e=>{const b=e.target.closest(".day");if(!b||b.disabled)return;sel=new Date(cy,cm,+b.dataset.d);renderOb();showResult()};
+$("obGo").onclick=showResult;
+function showResult(){
+  const r=calc(lmpFromSel());
+  openSheet(`<h2>${t("cong")}</h2>${rows(r)}<button class="btn" id="setGo">${t("setW")(wkOf(r.w))}</button>`);
+  $("setGo").onclick=()=>{S.lmp=k2s(lmpFromSel());S.name=$("obName").value.trim().slice(0,30);save();closeSheet();renderHome();show("home");scrollTo(0,0)};
+}
+
+// ---------- home ----------
+function renderHome(){
+  const r=calc(s2d(S.lmp)),w=wkOf(r.w),f=W[w],tl=S.lang==="tl";
+  $("hPic").innerHTML=babySVG(w);
+  $("hGreet").textContent=t("greet")(new Date().getHours());
+  $("hName").textContent=S.name||t("mama");
+  $("hDay").textContent=t("dayN")(Math.max(0,r.days));
+  const av=$("av");
+  if(S.photo){av.style.backgroundImage=`url("${S.photo}")`;av.textContent=""}else{av.style.backgroundImage="";av.textContent=(S.name||"S").trim().charAt(0).toUpperCase()}
+  let st="";for(let i=1;i<=40;i++)st+=`<button data-w="${i}" class="${i===w?"cur":""}"><small>${t("wsh")}</small>${i}</button>`;
+  const strip=$("strip");strip.innerHTML=st;
+  requestAnimationFrame(()=>{const c=strip.querySelector(".cur");if(c)strip.scrollLeft=c.offsetLeft-strip.clientWidth/2+c.offsetWidth/2});
+  $("hBorn").innerHTML=r.days>=287?`<div class="card born">${t("born")}</div>`:"";
+  $("hTri").textContent=`${t("tri")(triOf(w))} · ${t("wkOf")(w,r.d)}`;
+  const dd=Math.min(280,Math.max(0,r.days)),b=$("hBar").querySelectorAll("b");
+  [[0,91],[91,189],[189,280]].forEach((s,i)=>b[i].style.width=Math.min(100,Math.max(0,(dd-s[0])/(s[1]-s[0])*100))+"%");
+  $("hStats").innerHTML=`<div><b>${r.toGo}</b><span>${t("left")}</span></div><div><b>${r.gw}</b><span>${t("wLeft")}</span></div><div><b>${Math.round(dd/2.8)}%</b><span>${t("done")}</span></div>`;
+  const fr=tl?f[1]:f[0];
+  $("hSize").innerHTML=fruitSVG(w)+`<div><h3>${fr?t("size")(fr):t("tiny")}</h3>${f[4]?`<p style="margin-top:6px;font-weight:700">${f[4]}${f[5]?" · "+f[5]:""}</p>`:""}<p class="mut small" style="margin-top:4px">${t("sizeN")}</p></div>`;
+  $("hNotes").innerHTML=`<div class="note"><i>${ICON.heart}</i><div><h3>${t("baby")}</h3><p>${tl?f[7]:f[6]}</p></div></div><div class="note"><i>${ICON.bump}</i><div><h3>${t("mom")}</h3><p>${tl?f[9]:f[8]}</p></div></div>`;
+  $("dsL").innerHTML=t("ds").map(x=>`<li>${x}</li>`).join("");
+  i18n();
+}
+function whereYouAre(){
+  const r=calc(s2d(S.lmp));
+  openSheet(`<h2>${t("wya")}</h2>${rows(r)}<button class="btn" id="wyaE">${t("edit")}</button>`);
+  $("wyaE").onclick=()=>{closeSheet();startOb()};
+}
+$("hDay").onclick=whereYouAre;
+$("strip").onclick=e=>{const b=e.target.closest("button");if(b)openWv(+b.dataset.w)};
+
+// ---------- week viewer ----------
+let vw=1;
+function openWv(w){vw=w;$("wv").hidden=false;renderWv();$("wvX").focus()}
+function renderWv(){
+  const f=W[vw],tl=S.lang==="tl",fr=tl?f[1]:f[0];
+  $("wvPic").innerHTML=babySVG(vw,true);
+  $("wvL").textContent=t("wl")(vw);
+  $("wvT").textContent=t("tri")(triOf(vw));
+  $("wvS").textContent=fr?(tl?"Kasinlaki ng ":"About the size of ")+fr:t("tiny");
+  $("wvP").disabled=vw<=1;$("wvN").disabled=vw>=40;
+}
+function infoWv(){
+  const f=W[vw],tl=S.lang==="tl",fr=tl?f[1]:f[0];
+  openSheet(`<div class="info"><h2>${t("wl")(vw)}</h2><p class="mut" style="font-weight:700;margin-top:4px">${t("tri")(triOf(vw))}</p>
+<div class="fruit">${fruitSVG(vw)}<div><b>${fr?t("size")(fr):t("tiny")}</b>${f[4]?`<p class="mut">${t("len")}: ${f[4]}${f[5]?` · ${t("wt")}: ${f[5]}`:""}</p>`:""}</div></div>
+<h3>${t("baby")}</h3><p class="mut">${tl?f[7]:f[6]}</p><h3>${t("mom")}</h3><p class="mut">${tl?f[9]:f[8]}</p>
+<p class="mut small" style="margin-top:18px">${t("disc")}</p></div>`);
+}
+const step=n=>{const v=Math.min(40,Math.max(1,vw+n));if(v!==vw){vw=v;renderWv()}};
+$("wvP").onclick=()=>step(-1);$("wvN").onclick=()=>step(1);$("wvI").onclick=infoWv;$("wvU").onclick=infoWv;
+$("wvX").onclick=()=>{$("wv").hidden=true;closeSheet()};
+$("hOpen").onclick=()=>openWv(wkOf(calc(s2d(S.lmp)).w));
+$("hPic").onclick=$("hOpen").onclick;
+let sx=null;
+$("wvin").addEventListener("pointerdown",e=>{sx=e.clientX});
+$("wvin").addEventListener("pointerup",e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50&&!e.target.closest("button"))step(e.clientX<sx?1:-1);sx=null});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if($("sheet").classList.contains("open"))closeSheet();else if(!$("wv").hidden)$("wv").hidden=true}
+  if(!$("wv").hidden&&!$("sheet").classList.contains("open")){if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)}
+});
+
+// ---------- sheet, settings ----------
+function openSheet(h){$("shB").innerHTML=h;$("sheet").classList.add("open");$("scrim").classList.add("on");$("sheet").scrollTop=0}
+function closeSheet(){$("sheet").classList.remove("open");$("scrim").classList.remove("on")}
+$("shX").onclick=closeSheet;$("scrim").onclick=closeSheet;
+function settings(){
+  openSheet(`<h2>${t("settings")}</h2><div class="set">
+<label class="field" style="margin:0"><span>${t("name")}</span><input id="sName" maxlength="30" value="${esc(S.name||"")}"></label>
+<div class="two"><button id="sPh">${t("photo")}</button><button id="sRm"${S.photo?"":" disabled"}>${t("rmPhoto")}</button></div>
+<h3 style="margin-top:6px">${t("lang")}</h3>
+<div class="two"><button data-l="en" aria-pressed="${S.lang==="en"}">English</button><button data-l="tl" aria-pressed="${S.lang==="tl"}">Tagalog</button></div>
+<button class="btn" id="sChg">${t("edit")}</button>
+<div class="how"><h3>${t("inst")}</h3><ol>${t("instS").map(x=>`<li>${x}</li>`).join("")}</ol></div>
+<button class="btn ghost" id="sRst">${t("rst")}</button><p class="mut small">${t("saved")}</p></div>`);
+  $("sName").oninput=e=>{S.name=e.target.value.trim().slice(0,30);save();renderHome()};
+  $("sPh").onclick=()=>$("photo").click();
+  $("sRm").onclick=()=>{S.photo="";save();renderHome();settings()};
+  $("shB").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);settings()});
+  $("sChg").onclick=()=>{closeSheet();startOb()};
+  let armed=false;$("sRst").onclick=()=>{if(!armed){armed=true;$("sRst").textContent=t("rst2");return}
+    try{localStorage.removeItem(KEY);localStorage.removeItem("siyam.v1")}catch(e){}S={lang:S.lang,lmp:null,name:"",photo:""};closeSheet();startOb()};
+}
+$("av").onclick=settings;
+$("photo").onchange=e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+    const c=document.createElement("canvas"),z=160,m=Math.min(im.width,im.height);c.width=c.height=z;
+    c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
+    S.photo=c.toDataURL("image/jpeg",.82);save();renderHome();if($("sheet").classList.contains("open"))settings()};im.src=rd.result};
+  rd.readAsDataURL(file);e.target.value="";
+};
+function setLang(l){S.lang=l;save();document.documentElement.lang=l==="tl"?"tl":"en";i18n();
+  if(!$("ob").hidden)renderOb();if(S.lmp&&!$("home").hidden)renderHome();if(!$("wv").hidden)renderWv()}
+$("obLang").onclick=()=>setLang(S.lang==="tl"?"en":"tl");
+function i18n(){document.querySelectorAll("[data-t]").forEach(e=>{const v=t(e.dataset.t);if(typeof v==="string")e.textContent=v})}
+function show(id){["ob","home"].forEach(x=>$(x).hidden=x!==id)}
+
+document.documentElement.lang=S.lang==="tl"?"tl":"en";
+i18n();
+if(S.lmp){renderHome();show("home")}else startOb();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
